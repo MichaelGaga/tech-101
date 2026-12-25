@@ -8,7 +8,7 @@ Teaches people what computers are and how to use them, from zero, without the fe
   getting an app, the web, a different make of computer, and what to do when something goes wrong.
 - Nothing in practice touches the real computer. **Take a break** is always on the screen, and the keys that would
   drop a learner out by accident (Windows key, Alt+Tab, Alt+F4) work inside practice. Ctrl+Alt+Del is never touched.
-- **In English or Shona**: chosen when it first opens, and changed from the menu at the top of the screen.
+- **In English or Shona**: chosen from the menu at the top of the screen.
 - **For helpers**: an optional code for leaving practice, text size, and starting again for the next person.
 
 Download `Tech101-Setup.exe` from the Latest release. Progress is kept in `%APPDATA%\Tech 101`.

@@ -17,7 +17,7 @@ from .paths import asset, data_dir
 from .update_bar import WORDS, WORDS_SN, UpdateBar
 
 BAR_STYLE = """
-#updateBar { background: #ffcf3f; border-bottom: 3px solid #23163a; }
+#updateBar { background: #f3edff; border-bottom: 3px solid #23163a; }
 #updateBar QLabel { color: #23163a; font: 600 12pt "Segoe UI"; }
 #updateBar QPushButton { background: #ffffff; color: #23163a; border: 2px solid #23163a; border-radius: 10px;
                          padding: 7px 16px; font: 600 11pt "Segoe UI"; }

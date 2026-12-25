@@ -18,7 +18,7 @@ const THINGS = {
     <rect x="222" y="380" width="19" height="15" rx="3" fill="${C.sun}"/><path d="M222 387.500h19M231.500 380v15" stroke="#b98a10" stroke-width="1.500"/>
     <path d="M250 382q5 5 0 11M256 379q8 8 0 17" fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round"/><path d="M222 408h34M264 408h20" stroke="#ffffffaa" stroke-width="4" stroke-linecap="round"/>` },
   lamp: { box: [362, 138, 104, 388], svg: `
-    <ellipse cx="414" cy="518" rx="38" ry="8" fill="${C.ink}"/><path d="M410 236h8v280h-8z" fill="${C.ink}"/><path d="M386 146h56l22 92H364z" fill="#fff"/><path d="M428 146h14l22 92h-24z" fill="#ffe9b8"/>
+    <ellipse cx="414" cy="518" rx="38" ry="8" fill="${C.ink}"/><path d="M410 236h8v280h-8z" fill="${C.ink}"/><path d="M386 146h56l22 92H364z" fill="${C.sun}"/><path d="M428 146h14l22 92h-24z" fill="#f0b72a"/>
     <path d="M440 238v34" stroke="${C.ink}" stroke-width="2.500"/><circle cx="440" cy="276" r="5" fill="${C.tom}"/>` },
   cat: { box: [508, 318, 110, 98], svg: `
     <path d="M604 408q24-8 12-34-6-12 4-18" fill="none" stroke="#4a3a68" stroke-width="11" stroke-linecap="round"/><path d="M520 414q-4-44 34-50 46-6 56 26 4 14-2 24z" fill="#4a3a68"/>
@@ -33,14 +33,14 @@ const THINGS = {
     <rect x="956" y="104" width="17" height="60" rx="2" fill="${C.tom}"/><rect x="975" y="98" width="14" height="66" rx="2" fill="${C.vio}"/><rect x="991" y="110" width="20" height="54" rx="2" fill="${C.mint}"/>
     <path d="M1018 164l12-58 16 4-12 54z" fill="#fff"/><path d="M959 114h11M978 108h8M994 120h14M994 154h14" stroke="#ffffffcc" stroke-width="2.500"/>` },
   microwave: { box: [938, 246, 140, 84], svg: `
-    <rect x="942" y="250" width="132" height="76" rx="7" fill="#fff"/><path d="M942 316h132v3q0 7-7 7h-118q-7 0-7-7z" fill="#d9cfee"/><rect x="951" y="260" width="82" height="50" rx="5" fill="${C.ink}"/><path d="M966 300q26 10 52 0l-4-12h-44z" fill="${C.sun}"/>
+    <rect x="942" y="250" width="132" height="76" rx="7" fill="#dfeaf2"/><path d="M942 316h132v3q0 7-7 7h-118q-7 0-7-7z" fill="#b4c8d6"/><rect x="951" y="260" width="82" height="50" rx="5" fill="${C.ink}"/><path d="M966 300q26 10 52 0l-4-12h-44z" fill="${C.sun}"/>
     <path d="M978 284q-4-6 0-10M992 284q-4-6 0-10M1006 284q-4-6 0-10" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/><rect x="1040" y="260" width="27" height="13" rx="2" fill="#0d3b2c"/>
     <path d="M1045 266.500h6M1056 266.500h6" stroke="#7dffc8" stroke-width="3"/><g fill="${C.lil}"><circle cx="1046" cy="283" r="4"/><circle cx="1060" cy="283" r="4"/><circle cx="1046" cy="295" r="4"/><circle cx="1060" cy="295" r="4"/></g><rect x="1040" y="303" width="26" height="8" rx="4" fill="${C.tom}"/>` },
   kettle: { box: [1092, 240, 92, 90], svg: `
     <path d="M1116 268q0-22 22-22t22 22" fill="none" stroke="${C.ink}" stroke-width="7"/><path d="M1108 326q-6-52 30-54 36 2 30 54z" fill="${C.tom}"/><path d="M1146 273q26 6 22 53h-16q6-34-6-53z" fill="#d94c33"/>
     <path d="M1110 300l-14-18-8 3 18 34z" fill="${C.tom}"/><rect x="1126" y="264" width="24" height="9" rx="4" fill="${C.ink}"/><path d="M1121 318q-3-22 6-32" stroke="#ffffff88" stroke-width="4" fill="none" stroke-linecap="round"/>` },
   washer: { box: [944, 346, 128, 174], svg: `
-    <rect x="948" y="348" width="120" height="168" rx="5" fill="#fff"/><path d="M948 500h120v16H948z" fill="#d9cfee"/><path d="M948 380h120" stroke="#d9cfee" stroke-width="3"/><circle cx="968" cy="364" r="8" fill="${C.lil}"/><path d="M968 364v-7" stroke="${C.ink}" stroke-width="2.500"/>
+    <rect x="948" y="348" width="120" height="168" rx="5" fill="#dfeaf2"/><path d="M948 500h120v16H948z" fill="#b4c8d6"/><path d="M948 380h120" stroke="#b4c8d6" stroke-width="3"/><circle cx="968" cy="364" r="8" fill="${C.lil}"/><path d="M968 364v-7" stroke="${C.ink}" stroke-width="2.500"/>
     <rect x="986" y="357" width="36" height="14" rx="3" fill="#0d3b2c"/><path d="M992 364h8M1006 364h8" stroke="#7dffc8" stroke-width="3"/><circle cx="1040" cy="364" r="5" fill="${C.tom}"/>
     <circle cx="1008" cy="438" r="48" fill="#b9a9dc"/><circle cx="1008" cy="438" r="38" fill="${C.ink}"/><path d="M971 442q18-14 37 0t37 0q-3 34-37 34t-37-34z" fill="${C.sky}"/><circle cx="994" cy="424" r="5" fill="#ffffffaa"/><circle cx="1020" cy="418" r="8" fill="${C.sun}"/><path d="M1000 462q14-12 24-2" stroke="${C.tom}" stroke-width="7" fill="none" stroke-linecap="round"/>` }
 };
@@ -48,14 +48,14 @@ const THINGS = {
 const ROOM_BACK = `
   <rect x="-2400" y="520" width="6000" height="140" fill="${C.floor}"/><path d="M-2400 520h6000v9H-2400z" fill="#fff4d2"/>
   <path d="M340 660l-60-131h-196l-110 131z" fill="#ffb277"/>
-  <g><rect x="60" y="62" width="280" height="206" rx="6" fill="#fff"/><rect x="72" y="74" width="256" height="182" fill="${C.sky}"/><circle cx="286" cy="112" r="20" fill="#fff6cf"/>
+  <g><rect x="60" y="62" width="280" height="206" rx="6" fill="${C.wood}"/><rect x="72" y="74" width="256" height="182" fill="${C.sky}"/><circle cx="286" cy="112" r="20" fill="#fff6cf"/>
   <path d="M72 190q60-58 124-24 64-40 132 4v86H72z" fill="#5cc7a2"/><path d="M72 232h256v24H72z" fill="#6f6787"/><path d="M84 245h20M284 245h22" stroke="#fff" stroke-width="3"/>
   <path d="M96 116q4-16 20-12 8-14 22-4 14 0 12 16z" fill="#fff"/></g>`;
-const ROOM_FRONT_OF_CAR = `<path d="M194 62h12v206h-12z" fill="#fff"/><path d="M52 266h296v14H52z" fill="#fff"/><path d="M52 276h296v5H52z" fill="#e2b32c"/>
+const ROOM_FRONT_OF_CAR = `<path d="M194 62h12v206h-12z" fill="${C.wood}"/><path d="M52 266h296v14H52z" fill="${C.wood}"/><path d="M52 276h296v5H52z" fill="${C.wood2}"/>
   <path d="M84 418h252v14H84z" fill="${C.wood}"/><path d="M84 427h252v6H84z" fill="${C.wood2}"/><path d="M100 432h13l-6 92h-9zM307 432h13l2 92h-9z" fill="${C.wood2}"/>
   <path d="M474 380q0-22 24-22h150q24 0 24 22v110H474z" fill="#27a386"/><path d="M500 412h146v52H500z" fill="#7bdcbf"/><path d="M456 420q0-18 19-18t19 18v44h158v-44q0-18 18-18t18 18v88H456z" fill="#36b899"/><path d="M456 488h232v20H456z" fill="#1f8a70"/><path d="M470 508h10v14h-10zM664 508h10v14h-10z" fill="${C.ink}"/>
   <path d="M700 396h190v112H700z" fill="${C.wood}"/><path d="M795 396v112" stroke="${C.wood2}" stroke-width="4"/><path d="M692 390h206v12H692z" fill="${C.wood2}"/><circle cx="784" cy="452" r="4.500" fill="${C.sun}"/><circle cx="806" cy="452" r="4.500" fill="${C.sun}"/><path d="M708 508h10v14h-10zM872 508h10v14h-10z" fill="${C.wood2}"/>
-  <path d="M936 164h232v10H936z" fill="${C.wood}"/><path d="M1096 164l-6-26h40l-6 26z" fill="#fff"/><path d="M1110 138q-24-10-22-34 20 4 22 26 0-30 18-38 8 24-14 46 14-20 28-14-4 18-32 14z" fill="#2f9f7d"/>
+  <path d="M936 164h232v10H936z" fill="${C.wood}"/><path d="M1096 164l-6-26h40l-6 26z" fill="${C.tom}"/><path d="M1110 138q-24-10-22-34 20 4 22 26 0-30 18-38 8 24-14 46 14-20 28-14-4 18-32 14z" fill="#2f9f7d"/>
   <path d="M930 340h252v180H930z" fill="${C.lil}"/><path d="M1078 352h96v158h-96z" fill="#b39df0"/><circle cx="1090" cy="428" r="5" fill="${C.ink}"/><path d="M922 326h268v18H922z" fill="${C.ink}"/>`;
 
 function thing(k, tappable) {

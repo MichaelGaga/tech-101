@@ -47,13 +47,9 @@ function helpers() {
   $('#wipe2').onclick = () => { store.wipe(); Lesson.reset(); $('#helper').checked = false; $('#codebox').hidden = true; back(tr('Done. It is ready for somebody new.')); }; $('#wipe3').onclick = () => back(''); const u = $('#upd'); if (u) u.onclick = () => Host.updates();
 }
 
-// The first question: which language? Asked once. After that it is a menu at the top (langMenu).
+// The flags in the language menu.
 const FLAG = { en: '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"/></svg>',
   sn: `<svg class="flag" viewBox="0 0 70 47" aria-hidden="true">${['#319208', '#ffd200', '#de2010', '#000', '#de2010', '#ffd200', '#319208'].map((c, i) => `<path fill="${c}" d="M0 ${i * 6.7}h70v7H0z"/>`).join('')}<path d="M0 0l32 23.500L0 47z" fill="#fff" stroke="#000" stroke-width="1.500"/><path d="M11 14l2.300 6.500h6.900l-5.500 4.200 2 6.700-5.700-4-5.700 4 2-6.700-5.500-4.200h6.900z" fill="#de2010"/></svg>` };
-function language() {
-  main.innerHTML = `<section class="langpage"><div class="wrap"><div class="bigface">${LOGO}</div><h1><span lang="en">Which language would you like?</span><span lang="sn">Ungada mutauro upi?</span></h1><div class="langs"><button data-lang="en" lang="en" aria-pressed="${Lang.code === 'en' && !!store.get('lang')}">${FLAG.en}<b>English</b><span>Learn about computers in English</span></button><button data-lang="sn" lang="sn" aria-pressed="${Lang.code === 'sn'}">${FLAG.sn}<b>ChiShona</b><span>Dzidzai nezvemakombiyuta neChiShona</span></button></div><p class="fine"><span lang="en">You can change it at any time, at the top of the screen.</span> <span lang="sn">Munogona kuchinja chero nguva, kumusoro kwesikirini.</span></p></div></section>`;
-  $$('.langs button').forEach(b => b.onclick = () => { store.set('lang', b.dataset.lang); speak(b.dataset.lang); go('home'); });
-}
 function speak(code) {   // put the whole app into one language
   Voice.stop(); Lang.set(code); Host.language(code); const l = $('#logo'); l.innerHTML = LOGO + '<b>Tech 101</b>'; l.setAttribute('aria-label', tr('Tech 101, home')); $('#tabs').setAttribute('aria-label', tr('Pages'));
   ['Home', 'Lessons', 'Practice computer', 'For helpers'].forEach((x, i) => { $$('#tabs a')[i].textContent = tr(x); }); $('#smaller').setAttribute('aria-label', tr('Smaller text')); $('#bigger').setAttribute('aria-label', tr('Bigger text'));
@@ -75,11 +71,11 @@ function langMenu() {
   addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('.langpick')) open(false); });
 }
 
-const VIEWS = { language, home, lessons: () => lessons(), 'lessons-ideas': () => lessons('ideas'), 'lessons-practice': () => lessons('practice'), practice, helpers };
+const VIEWS = { home, lessons: () => lessons(), 'lessons-ideas': () => lessons('ideas'), 'lessons-practice': () => lessons('practice'), practice, helpers };
 function route() {
-  let v = location.hash.slice(1), m = /^(lesson|done)-(i\d+)$/.exec(v); if (m && !IDEAS[m[2]]) m = null; if (!m && !VIEWS[v]) v = 'home'; if (!store.get('lang')) { v = 'language'; m = null; } Voice.stop(); main.onclick = null;
+  let v = location.hash.slice(1), m = /^(lesson|done)-(i\d+)$/.exec(v); if (m && !IDEAS[m[2]]) m = null; if (!m && !VIEWS[v]) v = 'home'; Voice.stop(); main.onclick = null;
   if (m) m[1] === 'lesson' ? Lesson.open(m[2]) : Lesson.finished(m[2]); else VIEWS[v]();
-  document.body.classList.toggle('asking', !store.get('lang')); const tab = m || v.startsWith('lessons') ? 'lessons' : v; $$('#tabs a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!v.startsWith('lessons-')) scrollTo(0, 0);
+  const tab = m || v.startsWith('lessons') ? 'lessons' : v; $$('#tabs a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!v.startsWith('lessons-')) scrollTo(0, 0);
 }
 let size = 0; const setSize = n => { size = Math.max(0, Math.min(3, n)); store.set('size', size); document.documentElement.style.fontSize = [100, 112, 125, 140][size] + '%'; $('#smaller').disabled = size === 0; $('#bigger').disabled = size === 3; };
 const voiceBtn = b => { b.hidden = !Voice.ok; b.setAttribute('aria-pressed', Voice.on); b.innerHTML = `${ICON.sound}<span>${Voice.on ? tr('Reading aloud') : tr('Read to me')}</span>`; };

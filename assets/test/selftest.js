@@ -11,8 +11,7 @@ window.selftest = async (only, lang) => {
   }, tight = new Set();
   const pick = c => { press('#lang'); if (q('#langmenu').hidden || document.querySelectorAll('#langmenu button').length !== Object.keys(Lang.NAMES).length) throw new Error('the language menu did not open'); press(`#langmenu [data-lang=${c}]`); if (Lang.code !== c || !q('#langmenu').hidden) throw new Error('the language menu did not switch to ' + c); };
   const shot = async n => { n = pre + n; look(n); window.selftestShot = n; while (window.selftestShot) await wait(30); };
-  if (only !== 'practice') { store.set('lang', ''); go('home'); await wait(60); await shot('00-language'); press(`.langs [data-lang=${lang}]`); await wait(60); if (Lang.code !== lang || !q('#tabs').textContent.includes(lang === 'en' ? 'Lessons' : 'Zvidzidzo')) throw new Error('the language choice did not take: ' + lang); if (lang !== 'en') store.wipe(); }
-  else { store.set('lang', lang); speak(lang); }
+  store.set('lang', ''); speak('en'); go('home'); await wait(60); if (!q('.hero')) throw new Error('it did not open on the home page'); pick(lang); if (lang !== 'en' && !q('#tabs').textContent.includes('Zvidzidzo')) throw new Error('the home page did not change language'); if (only !== 'practice' && lang !== 'en') store.wipe();
   Voice.missing.clear(); Voice.asked.clear(); go('home'); await wait(60); await shot('00-home'); press('#lang'); await shot('00-menu'); press('#lang'); for (const v of ['lessons', 'practice', 'helpers']) { location.hash = v; await wait(60); await shot('00-' + v); }
   for (const l of ALL.filter(x => x.part === 'ideas' && only !== 'practice')) {
     location.hash = 'lesson-' + l.id; await wait(80);
