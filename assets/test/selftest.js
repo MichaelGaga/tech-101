@@ -9,15 +9,16 @@ window.selftest = async (only, lang) => {
     const left = []; if (lang !== 'en') { const w = document.createTreeWalker(document.body, 4); while (w.nextNode()) { const s = w.currentNode.nodeValue.trim(), e = w.currentNode.parentElement; if (english.test(s) && !shona.has(s) && !e.closest('script,style,[lang=en],.mailbox') && e.getClientRects().length) left.push(s); } if (left.length) throw new Error(`English left on ${n}: ` + left.slice(0, 8).join(' | ')); }
     document.querySelectorAll('button,.btn,#tabs a,.sizes a').forEach(b => { if (b.clientWidth && b.scrollWidth > b.clientWidth + 3) tight.add(`${n}: ${b.textContent.trim().slice(0, 50)}`); });
   }, tight = new Set();
+  const pick = c => { press('#lang'); if (q('#langmenu').hidden || document.querySelectorAll('#langmenu button').length !== Object.keys(Lang.NAMES).length) throw new Error('the language menu did not open'); press(`#langmenu [data-lang=${c}]`); if (Lang.code !== c || !q('#langmenu').hidden) throw new Error('the language menu did not switch to ' + c); };
   const shot = async n => { n = pre + n; look(n); window.selftestShot = n; while (window.selftestShot) await wait(30); };
   if (only !== 'practice') { store.set('lang', ''); go('home'); await wait(60); await shot('00-language'); press(`.langs [data-lang=${lang}]`); await wait(60); if (Lang.code !== lang || !q('#tabs').textContent.includes(lang === 'en' ? 'Lessons' : 'Zvidzidzo')) throw new Error('the language choice did not take: ' + lang); if (lang !== 'en') store.wipe(); }
   else { store.set('lang', lang); speak(lang); }
-  Voice.missing.clear(); Voice.asked.clear(); go('home'); await wait(60); await shot('00-home'); for (const v of ['lessons', 'practice', 'helpers']) { location.hash = v; await wait(60); await shot('00-' + v); }
+  Voice.missing.clear(); Voice.asked.clear(); go('home'); await wait(60); await shot('00-home'); press('#lang'); await shot('00-menu'); press('#lang'); for (const v of ['lessons', 'practice', 'helpers']) { location.hash = v; await wait(60); await shot('00-' + v); }
   for (const l of ALL.filter(x => x.part === 'ideas' && only !== 'practice')) {
     location.hash = 'lesson-' + l.id; await wait(80);
     for (let k = 0; k < IDEAS[l.id].steps.length; k++) {
       const kind = Lesson.step.kind; let n = 0; while (true) { const more = q('#q-next'); if (!q('#l-next').disabled && !(more && /sort|check/.test(kind))) break; if (n++ > 60) throw new Error(`stuck in ${l.title}, screen ${k + 1}`); await solve[kind](Lesson.state, Lesson.step); await wait(5); }
-      if (kind === 'you') await solve.you(); if (!/check/.test(kind)) await shot(`${l.id}-${k + 1}-${kind}`); press('#l-next'); await wait(20);
+      if (kind === 'you') await solve.you(); const where = location.hash; pick(lang === 'en' ? 'sn' : 'en'); pick(lang); if (location.hash !== where || Lesson.at !== k || q('#l-next').disabled) throw new Error(`switching language lost the place in ${l.title}, screen ${k + 1}`); if (!/check/.test(kind)) await shot(`${l.id}-${k + 1}-${kind}`); press('#l-next'); await wait(20);
     }
     if (!isDone(l.id)) throw new Error('not saved as done: ' + l.title); log.push(`${l.id} ${l.title}: finished`);
   }

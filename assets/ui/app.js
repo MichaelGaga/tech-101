@@ -47,7 +47,7 @@ function helpers() {
   $('#wipe2').onclick = () => { store.wipe(); Lesson.reset(); $('#helper').checked = false; $('#codebox').hidden = true; back(tr('Done. It is ready for somebody new.')); }; $('#wipe3').onclick = () => back(''); const u = $('#upd'); if (u) u.onclick = () => Host.updates();
 }
 
-// The first question: which language? Asked once, and always one press away at the top.
+// The first question: which language? Asked once. After that it is a menu at the top (langMenu).
 const FLAG = { en: '<svg class="flag" viewBox="0 0 60 40" aria-hidden="true"><path fill="#012169" d="M0 0h60v40H0z"/><path d="M0 0l60 40M60 0L0 40" stroke="#fff" stroke-width="8"/><path d="M0 0l60 40M60 0L0 40" stroke="#c8102e" stroke-width="3"/><path d="M30 0v40M0 20h60" stroke="#fff" stroke-width="13"/><path d="M30 0v40M0 20h60" stroke="#c8102e" stroke-width="8"/></svg>',
   sn: `<svg class="flag" viewBox="0 0 70 47" aria-hidden="true">${['#319208', '#ffd200', '#de2010', '#000', '#de2010', '#ffd200', '#319208'].map((c, i) => `<path fill="${c}" d="M0 ${i * 6.7}h70v7H0z"/>`).join('')}<path d="M0 0l32 23.500L0 47z" fill="#fff" stroke="#000" stroke-width="1.500"/><path d="M11 14l2.300 6.500h6.900l-5.500 4.200 2 6.700-5.700-4-5.700 4 2-6.700-5.500-4.200h6.900z" fill="#de2010"/></svg>` };
 function language() {
@@ -57,7 +57,22 @@ function language() {
 function speak(code) {   // put the whole app into one language
   Voice.stop(); Lang.set(code); Host.language(code); const l = $('#logo'); l.innerHTML = LOGO + '<b>Tech 101</b>'; l.setAttribute('aria-label', tr('Tech 101, home')); $('#tabs').setAttribute('aria-label', tr('Pages'));
   ['Home', 'Lessons', 'Practice computer', 'For helpers'].forEach((x, i) => { $$('#tabs a')[i].textContent = tr(x); }); $('#smaller').setAttribute('aria-label', tr('Smaller text')); $('#bigger').setAttribute('aria-label', tr('Bigger text'));
-  $('#lang').innerHTML = FLAG[code] + `<span>${Lang.NAMES[code]}</span>`; $('#lang').setAttribute('aria-label', `${Lang.NAMES[code]}. ${tr('Change the language')}`); voiceBtn($('#voice'));
+  $('#lang').innerHTML = FLAG[code] + `<span>${Lang.NAMES[code]}</span><i class="caret"></i>`; $('#langmenu').setAttribute('aria-label', tr('Change the language'));
+  $('#langmenu').innerHTML = Object.entries(Lang.NAMES).map(([c, n]) => `<button role="menuitemradio" tabindex="-1" data-lang="${c}" lang="${c}" aria-checked="${c === code}">${FLAG[c]}<span>${n}</span>${c === code ? ICON.tick : ''}</button>`).join('');
+  $('#lang').setAttribute('aria-label', `${Lang.NAMES[code]}. ${tr('Change the language')}`); voiceBtn($('#voice'));
+}
+
+// The language button at the top: press it, pick one, and the page you are on changes there and then.
+function langMenu() {
+  const b = $('#lang'), m = $('#langmenu'), items = () => $$('#langmenu button'), open = on => { m.hidden = !on; b.setAttribute('aria-expanded', on); if (on) (items().find(x => x.getAttribute('aria-checked') === 'true') || items()[0]).focus(); };
+  b.onclick = () => open(m.hidden);
+  b.onkeydown = e => { if (e.key === 'ArrowDown' && m.hidden) { e.preventDefault(); open(true); } };
+  m.onclick = e => { const x = e.target.closest('[data-lang]'); if (!x) return; open(false); if (x.dataset.lang !== Lang.code) { const y = scrollY; store.set('lang', x.dataset.lang); speak(x.dataset.lang); route(); scrollTo(0, y); } b.focus(); };
+  m.onkeydown = e => {
+    const l = items(), i = l.indexOf(document.activeElement), to = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
+    if (to !== undefined) { e.preventDefault(); l[(to + l.length) % l.length].focus(); } else if (e.key === 'Escape') { open(false); b.focus(); } else if (e.key === 'Tab') open(false);
+  };
+  addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('.langpick')) open(false); });
 }
 
 const VIEWS = { language, home, lessons: () => lessons(), 'lessons-ideas': () => lessons('ideas'), 'lessons-practice': () => lessons('practice'), practice, helpers };
@@ -70,5 +85,5 @@ let size = 0; const setSize = n => { size = Math.max(0, Math.min(3, n)); store.s
 const voiceBtn = b => { b.hidden = !Voice.ok; b.setAttribute('aria-pressed', Voice.on); b.innerHTML = `${ICON.sound}<span>${Voice.on ? tr('Reading aloud') : tr('Read to me')}</span>`; };
 Host.ready.then(() => Voice.load()).then(() => {
   [COURSE, ALL, IDEAS, ROOM_FACTS, THREE, CHECKS, LAYERS].forEach(Lang.watch); speak(store.get('lang') || 'en'); $('#smaller').onclick = () => setSize(size - 1); $('#bigger').onclick = () => setSize(size + 1); setSize(+store.get('size') || 0);
-  $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
+  langMenu(); $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
 });
