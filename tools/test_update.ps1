@@ -22,18 +22,21 @@ function Build($folder, $ver) {
   if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
   Pop-Location
 }
+function Show-File($file) {
+  $s = [Convert]::ToBase64String([IO.File]::ReadAllBytes($file))
+  "==PICTURE $(Split-Path $file -Leaf)==" | Out-Host
+  for ($i = 0; $i -lt $s.Length; $i += 3000) { "==B64 " + $s.Substring($i, [Math]::Min(3000, $s.Length - $i)) | Out-Host }
+  "==END==" | Out-Host
+}
 function Picture($name) {
   Add-Type -AssemblyName System.Windows.Forms, System.Drawing
   $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
   $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
   $g = [System.Drawing.Graphics]::FromImage($bmp)
   $g.CopyFromScreen(0, 0, 0, 0, $bmp.Size)
-  $ms = New-Object System.IO.MemoryStream
-  $bmp.Save($ms, [System.Drawing.Imaging.ImageFormat]::Png)
-  $s = [Convert]::ToBase64String($ms.ToArray())
-  "==PICTURE $name.png==" | Out-Host
-  for ($i = 0; $i -lt $s.Length; $i += 3000) { "==B64 " + $s.Substring($i, [Math]::Min(3000, $s.Length - $i)) | Out-Host }
-  "==END==" | Out-Host
+  $file = Join-Path $env:RUNNER_TEMP "$name.png"
+  $bmp.Save($file, [System.Drawing.Imaging.ImageFormat]::Png)
+  Show-File $file
 }
 function Running($exe) { @(Get-Process | Where-Object { $_.Path -eq $exe }) }
 
@@ -106,6 +109,16 @@ Try-Update "installed" "$dir\$Exe" $ExecutionContext.InvokeCommand.ExpandString(
 $v = & $shown
 if ($v -ne $newVer) { throw "Windows shows version $v, not $newVer" }
 "INSTALLED COPY OK: 0.0.1 -> $v"
+
+# ---- the updated copy still holds on to the keys in practice, and speaks if it was built with the voice
+$out = Join-Path $env:RUNNER_TEMP "keys"
+$p = Start-Process "$dir\$Exe" -ArgumentList "--selftest", "`"$out`"", "--only=keys" -PassThru
+$null = $p.Handle
+if (-not $p.WaitForExit(120000)) { $p.Kill(); throw "The key test hung" }
+Get-Content "$out\selftest.txt" | Out-Host
+Show-File "$out\91-windows-key.png"
+if ($p.ExitCode -ne 0) { throw "The updated copy failed the key test" }
+"Recordings in the updated copy: " + @(Get-ChildItem "$dir\_internal\assets\ui\voices" -Filter *.ogg -ErrorAction SilentlyContinue).Count
 
 # ---- the unzipped copy
 if ($ZipName) {
