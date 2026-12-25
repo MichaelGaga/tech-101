@@ -1,0 +1,131 @@
+name: Build Windows exe
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  # Records every line the lessons can read aloud (tools/make_voices.py).
+  # Kept between builds, so only new lines are recorded.
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Reuse earlier recordings
+        uses: actions/cache@v4
+        with:
+          path: assets/ui/voices
+          key: voices-${{ hashFiles('tools/make_voices.py') }}-${{ hashFiles('assets/ui/*.js', 'tools/make_voices.py', 'tools/list_lines.js') }}
+          restore-keys: voices-${{ hashFiles('tools/make_voices.py') }}-
+
+      - name: Install the voice maker
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install piper-tts numpy soundfile
+
+      - name: Record the lessons
+        run: python tools/make_voices.py assets/ui/voices
+
+      - name: Keep the recordings for the build
+        uses: actions/upload-artifact@v4
+        with:
+          name: voices
+          path: assets/ui/voices
+
+  build:
+    needs: voices
+    if: ${{ !cancelled() }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # If the voices job failed, the app still builds, and its Read to me button stays hidden.
+      - name: Get the recordings
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: voices
+          path: assets/ui/voices
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt pyinstaller pytest
+
+      - name: Run the tests
+        run: python -m pytest -q
+
+      - name: Build the app
+        run: pyinstaller --noconfirm --clean tech101.spec
+
+      # Goes through every lesson, then presses the real Windows key, Alt+Tab and Alt+F4 while practice fills
+      # the screen, to see that they stay inside. Pictures of each screen are a download on the run's page.
+      - name: Self-test the built app
+        timeout-minutes: 10
+        run: |
+          $out = "${{ runner.temp }}\selftest"
+          $p = Start-Process -FilePath "dist\Tech101\Tech101.exe" -ArgumentList "--selftest","`"$out`"" -PassThru
+          $null = $p.Handle
+          if (-not $p.WaitForExit(480000)) { $p.Kill(); throw "Self-test hung" }
+          Get-Content "$out\selftest.txt" -ErrorAction SilentlyContinue
+          if ($p.ExitCode -ne 0) { throw "Self-test failed with code $($p.ExitCode)" }
+
+      - name: Keep the self-test pictures
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: selftest
+          path: ${{ runner.temp }}\selftest
+          if-no-files-found: ignore
+
+      - name: Build the installer
+        run: |
+          $ver = (Select-String -Path tech101\__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /Q "/DAppVersion=$ver" installer\Tech101.iss
+          if ($LASTEXITCODE -ne 0) { throw "Installer build failed" }
+          Get-Item dist\Tech101-Setup.exe | Select-Object Name, Length
+
+      - name: Test install and uninstall
+        timeout-minutes: 5
+        run: |
+          $dir = "$env:LOCALAPPDATA\Programs\Tech 101"
+          $p = Start-Process dist\Tech101-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/CURRENTUSER" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "Install failed with code $($p.ExitCode)" }
+          foreach ($f in "Tech101.exe", "installed.txt", "unins000.exe") {
+            if (-not (Test-Path "$dir\$f")) { throw "Install is missing $f" }
+          }
+          $lnk = "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Tech 101.lnk"
+          if (-not (Test-Path $lnk)) { throw "No Start menu shortcut" }
+          "Installed OK to $dir"
+          $p = Start-Process "$dir\unins000.exe" -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART" -PassThru -Wait
+          for ($i = 0; $i -lt 60 -and (Test-Path "$dir\Tech101.exe"); $i++) { Start-Sleep -Seconds 1 }
+          if (Test-Path "$dir\Tech101.exe") { throw "Uninstall left the app behind" }
+          "Uninstalled OK"
+
+      - name: Put the installer on the Latest release
+        if: github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ver = (Select-String -Path tech101\__init__.py -Pattern '__version__ = "([^"]+)"').Matches[0].Groups[1].Value
+          $date = Get-Date -Format "dd-MMM-yyyy"
+          gh release delete latest --yes --cleanup-tag 2>$null
+          gh release create latest dist\Tech101-Setup.exe --title "Tech 101 $ver - built $date" --notes "Tech101-Setup.exe installs Tech 101 with a Start menu shortcut and an uninstaller (Settings > Apps). Progress is kept in %APPDATA%\Tech 101.`n`nFirst version: 22 short lessons that teach computers from zero. 11 are ideas (what a computer is, its parts, apps, the internet, staying safe) and 11 are practice on a pretend computer that fills the screen."

@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+build/
+dist/
+.venv/
+.pytest_cache/
+assets/ui/voices/
