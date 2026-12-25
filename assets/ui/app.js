@@ -1,21 +1,21 @@
 // Tech 101: the screens around the lessons.
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const main = $('#main'), isDone = id => store.list().includes(id);
-const nextUp = part => ALL.find(l => !isDone(l.id) && (!part || l.part === part));
+const nextUp = tour => ALL.find(l => !isDone(l.id) && (!tour || l.tour));
 const helperCode = () => store.get('helper') === '1' ? store.get('code') || '' : '';
 const go = v => { if (location.hash === '#' + v) route(); else location.hash = v; };
-const play = l => l.part === 'ideas' ? go('lesson-' + l.id) : Tour.start(l.id, helperCode(), route);
+const play = l => l.tour ? Tour.start(l.id, helperCode(), route) : go('lesson-' + l.id);
 
 function home() {
   const n = nextUp(), d = store.list().length, started = n && (+store.get('at-' + n.id) || 0) > 0;
-  main.innerHTML = `<section class="hero"><div class="wrap herotext"><div><h1>${tr('You already use computers every day')}</h1><p>${tr('There are six of them in this room. We will find them, see how they think, then practise on one that can\u2019t break.')}</p></div>
+  main.innerHTML = `<section class="hero"><div class="wrap herotext"><div><h1>${tr('You already use computers every day')}</h1><p>${tr('There are six of them in this room. First we get you comfortable with a mouse, on one that can\u2019t break. Then we find all six.')}</p></div>
     <div class="nextbox"><small>${d || started ? tr('Carry on with') : tr('Start here')}</small><b>${n ? n.title : tr('You have done the lot')}</b><button class="btn go big" id="h-next">${n ? (d || started ? tr('Carry on') : tr('Start the first lesson')) : tr('Play on the practice computer')} ${ICON.next}</button><span>${n ? tr('About {0} minutes. Stop whenever you like.', n.mins) : tr('Come back to any lesson whenever you want.')}</span></div></div>${room(false)}</section>
-    <section class="parts"><div class="wrap two">${COURSE.map(p => { const all = ALL.filter(l => l.part === p.part), done = all.filter(l => isDone(l.id)).length; return `<a class="partcard ${p.part}" href="#lessons-${p.part}"><h2>${p.name}</h2><p>${p.line}</p><div class="bar" role="img" aria-label="${tr('{0} of {1} lessons done', done, all.length)}"><i style="width:${done / all.length * 100}%"></i></div><span>${tr('{0} of {1} lessons done', done, all.length)}</span></a>`; }).join('')}</div></section>`;
+    <section class="parts"><div class="wrap two trio">${COURSE.map(p => { const all = ALL.filter(l => l.part === p.part), done = all.filter(l => isDone(l.id)).length; return `<a class="partcard ${p.part}" href="#lessons-${p.part}"><h2>${p.name}</h2><p>${p.line}</p><div class="bar" role="img" aria-label="${tr('{0} of {1} lessons done', done, all.length)}"><i style="width:${done / all.length * 100}%"></i></div><span>${tr('{0} of {1} lessons done', done, all.length)}</span></a>`; }).join('')}</div></section>`;
   $('#h-next').onclick = () => n ? play(n) : Tour.start('free', helperCode(), route);
 }
 
 function lessons(part) {
-  main.innerHTML = `<section class="wrap page"><h1>${tr('All the lessons')}</h1><p class="lead">${tr('Twenty-two short ones. Ideas first, then practice. Going in order works best, but nothing is locked.')}</p>
+  main.innerHTML = `<section class="wrap page"><h1>${tr('All the lessons')}</h1><p class="lead">${tr('Twenty-two short ones. First the mouse, then the ideas, then more practice. Going in order works best, but nothing is locked.')}</p>
     ${COURSE.map(p => `<section class="course ${p.part}" id="part-${p.part}"><header><h2>${p.name}</h2><p>${p.line}</p></header>${p.groups.map(g => `<div class="group"><h3>${g.name}</h3><div class="cards">${g.lessons.map(l => lessonCard(l, p)).join('')}</div></div>`).join('')}</section>`).join('')}</section>`;
   main.onclick = e => { const s = e.target.closest('[data-start]'); if (s) play(ALL.find(l => l.id === s.dataset.start)); };
   if (part) { const t = $('#part-' + part); t && t.scrollIntoView(); }
@@ -26,7 +26,7 @@ function lessonCard(l, p) {
 }
 
 function practice() {
-  const n = nextUp('practice');
+  const n = nextUp(true);
   main.innerHTML = `<section class="practicepage"><div class="wrap split"><div><h1>${tr('The practice computer')}</h1><p class="lead">${tr('A pretend computer that fills your whole screen. The windows are real windows: they move, shrink, fill the screen and close. Nothing you do in there touches your own computer.')}</p>
     <div class="choices">${n ? `<button class="btn go big" id="pr-next">${n.title} ${ICON.next}</button>` : ''}<button class="btn big" id="pr-free">${tr('Play on my own')}</button><a class="btn big" href="#lessons-practice">${tr('Pick a practice lesson')}</a></div>
     <div class="exitnote"><span class="btn breakbtn fake">${ICON.pause}<span>${tr('Take a break')}</span></span><p>${tr('This button stays at the top the whole time. Press it to stop. Your place is saved.')}</p></div></div>
@@ -71,15 +71,15 @@ function langMenu() {
   addEventListener('pointerdown', e => { if (!m.hidden && !e.target.closest('.langpick')) open(false); });
 }
 
-const VIEWS = { home, lessons: () => lessons(), 'lessons-ideas': () => lessons('ideas'), 'lessons-practice': () => lessons('practice'), practice, helpers };
+const VIEWS = { home, lessons: () => lessons(), 'lessons-start': () => lessons('start'), 'lessons-ideas': () => lessons('ideas'), 'lessons-practice': () => lessons('practice'), practice, helpers };
 function route() {
-  let v = location.hash.slice(1), m = /^(lesson|done)-(i\d+)$/.exec(v); if (m && !IDEAS[m[2]]) m = null; if (!m && !VIEWS[v]) v = 'home'; Voice.stop(); main.onclick = null;
-  if (m) m[1] === 'lesson' ? Lesson.open(m[2]) : Lesson.finished(m[2]); else VIEWS[v]();
+  let v = location.hash.slice(1), m = /^(lesson|done)-(i\d+)$/.exec(v); if (m && !IDEAS[m[2]]) m = null; if (!m && !VIEWS[v]) v = 'home'; View3D.close(true); Voice.stop(); main.onclick = null;
+  if (m) m[1] === 'lesson' ? Lesson.open(m[2]) : Lesson.finished(m[2]); else { VIEWS[v](); Cue.screen(''); }
   const tab = m || v.startsWith('lessons') ? 'lessons' : v; $$('#tabs a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!v.startsWith('lessons-')) scrollTo(0, 0);
 }
 let size = 0; const setSize = n => { size = Math.max(0, Math.min(3, n)); store.set('size', size); document.documentElement.style.fontSize = [100, 112, 125, 140][size] + '%'; $('#smaller').disabled = size === 0; $('#bigger').disabled = size === 3; };
 const voiceBtn = b => { b.hidden = !Voice.ok; b.setAttribute('aria-pressed', Voice.on); b.innerHTML = `${ICON.sound}<span>${Voice.on ? tr('Reading aloud') : tr('Read to me')}</span>`; };
 Host.ready.then(() => Voice.load()).then(() => {
   [COURSE, ALL, IDEAS, ROOM_FACTS, THREE, CHECKS, LAYERS].forEach(Lang.watch); speak(store.get('lang') || 'en'); $('#smaller').onclick = () => setSize(size - 1); $('#bigger').onclick = () => setSize(size + 1); setSize(+store.get('size') || 0);
-  langMenu(); $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
+  langMenu(); Cue.start(); $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
 });

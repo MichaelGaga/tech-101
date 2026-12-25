@@ -1,2 +1,2 @@
 """Tech 101: what computers are, and how to use one, without the fear."""
-__version__ = "0.2.2"
+__version__ = "0.3.0"

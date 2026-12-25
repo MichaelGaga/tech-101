@@ -1,6 +1,11 @@
 // The whole course. Each lesson: id, title, mins, teaches (one line), does (what the learner does), pic (the everyday comparison).
 const COURSE = [
-  { part: 'ideas', name: 'Part 1: The ideas', line: 'What computers are, what is inside, and how they talk to each other.', groups: [
+  { part: 'start', name: 'Part 1: Getting comfortable', line: 'Pointing, clicking and moving windows, on a pretend computer that fills the screen. None of it is real, so press anything you like.', groups: [
+    { name: 'Finding your way around', lessons: [
+      { id: 'p1', title: 'The pointer', mins: 4, teaches: 'Point, click, double-click and drag, with a mouse, a touchpad or a finger.', does: 'Pop balloons, one kind of click at a time.' },
+      { id: 'p2', title: 'The desktop', mins: 4, teaches: 'What each part of the first screen is for: the icons, the bar and the Start button.', does: 'Find six things by name, with a hint if you are stuck.' },
+      { id: 'p3', title: 'Windows: open, move, shrink, fill, close', mins: 8, teaches: 'A window is a frame with one app inside. You can move it, tuck it away, make it fill the screen, or close it.', does: 'Do all of it for real, on two windows, with a guide beside you.' }] }] },
+  { part: 'ideas', name: 'Part 2: The ideas', line: 'What computers are, what is inside, and how they talk to each other.', groups: [
     { name: 'Computers are everywhere', lessons: [
       { id: 'i1', title: 'What is a computer?', mins: 4, teaches: 'A computer takes something in, works it out, and gives something back. Plenty of things at home do that.', does: 'Tap the hidden computers in a living room, then watch one do its three steps.' },
       { id: 'i2', title: 'Big, small and hidden', mins: 4, teaches: 'A phone, a tablet, a laptop and a car all have the same parts inside. Only the shape and the job change.', does: 'Compare four machines, then pick the right one for each job.' }] },
@@ -15,13 +20,9 @@ const COURSE = [
       { id: 'i9', title: 'Where a web page comes from', mins: 4, teaches: 'A web page lives on somebody else\u2019s computer. You ask for it by its address, and a copy comes back.', does: 'Follow one request there and back, and spot where it can get stuck.' },
       { id: 'i10', title: 'How a photo gets to a friend', mins: 6, layers: true, teaches: 'Sending is seven small jobs, one after the other. The friend\u2019s phone does the same seven backwards.', does: 'Walk a photo down the seven steps, and up again at the other end.' },
       { id: 'i11', title: 'Staying safe without worrying', mins: 5, added: true, teaches: 'Good passwords, why updates matter, and the three signs of a scam message.', does: 'Take a fake message apart, then pick the fakes out of a pile.' }] }] },
-  { part: 'practice', name: 'Part 2: The practice', line: 'A pretend computer that fills the screen. Press anything you like, because none of it is real.', groups: [
-    { name: 'Finding your way around', lessons: [
-      { id: 'p1', title: 'The pointer', mins: 4, teaches: 'Point, click, double-click and drag, with a mouse, a touchpad or a finger.', does: 'Pop balloons, one kind of click at a time.' },
-      { id: 'p2', title: 'The desktop', mins: 4, teaches: 'What each part of the first screen is for: the icons, the bar and the Start button.', does: 'Find six things by name, with a hint if you are stuck.' },
-      { id: 'p3', title: 'Windows: open, move, shrink, fill, close', mins: 8, teaches: 'A window is a frame with one app inside. You can move it, tuck it away, make it fill the screen, or close it.', does: 'Do all of it for real, on two windows, with a guide beside you.' },
-      { id: 'p4', title: 'Two things at once', mins: 5, teaches: 'Apps stay open behind each other. Switching does not lose anything.', does: 'Put a recipe and a note side by side, and copy from one to the other.' }] },
+  { part: 'practice', name: 'Part 3: More practice', line: 'Back to the pretend computer, for typing, files, apps and the web.', groups: [
     { name: 'Getting things done', lessons: [
+      { id: 'p4', title: 'Two things at once', mins: 5, teaches: 'Apps stay open behind each other. Switching does not lose anything.', does: 'Put a recipe and a note side by side, and copy from one to the other.' },
       { id: 'p5', title: 'The keyboard', mins: 6, teaches: 'The few keys that do most of the work, and the two that undo a mistake.', does: 'Try each key, mend a badly typed note, then undo a mistake.' },
       { id: 'p6', title: 'Files and folders', mins: 7, teaches: 'Where a thing goes when you save it, how to find it again, and how to get it back from the bin.', does: 'Save a letter, lose it, find it, bin it and rescue it.' },
       { id: 'p7', title: 'Getting a new app', mins: 6, teaches: 'Finding it, checking it is the real one, what loading and installing mean, and how to remove it.', does: 'Install a pretend app, open it, update it and take it off again.' },
@@ -31,7 +32,8 @@ const COURSE = [
       { id: 'p10', title: 'When something goes wrong', mins: 6, teaches: 'Frozen apps, alarming pop-ups, and why turning it off and on again works.', does: 'Break the pretend computer on purpose, then fix it.' },
       { id: 'p11', title: 'One real job, no hints', mins: 8, teaches: 'That you can do this now.', does: 'Write a note, save it, close everything, open it again. The guide only speaks if you ask.' }] }] }
 ];
-const ALL = COURSE.flatMap(p => p.groups.flatMap(g => g.lessons.map(l => ({ ...l, part: p.part }))));
+// tour: it happens on the pretend computer. The others are ideas lessons.
+const ALL = COURSE.flatMap(p => p.groups.flatMap(g => g.lessons.map(l => ({ ...l, part: p.part, tour: l.id[0] === 'p' }))));
 
 // The seven layers in plain words, top to bottom.
 const LAYERS = [

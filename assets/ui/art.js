@@ -31,7 +31,7 @@ const THINGS = {
     <path d="M768 292l30 18-30 18z" fill="#fff"/><circle cx="785" cy="367.500" r="2.500" fill="${C.tom}"/>` },
   book: { box: [952, 96, 104, 72], svg: `
     <rect x="956" y="104" width="17" height="60" rx="2" fill="${C.tom}"/><rect x="975" y="98" width="14" height="66" rx="2" fill="${C.vio}"/><rect x="991" y="110" width="20" height="54" rx="2" fill="${C.mint}"/>
-    <path d="M1018 164l12-58 16 4-12 54z" fill="#fff"/><path d="M959 114h11M978 108h8M994 120h14M994 154h14" stroke="#ffffffcc" stroke-width="2.500"/>` },
+    <path d="M1018 164l12-58 16 4-12 54z" fill="${C.sun}"/><path d="M959 114h11M978 108h8M994 120h14M994 154h14" stroke="#ffffffcc" stroke-width="2.500"/>` },
   microwave: { box: [938, 246, 140, 84], svg: `
     <rect x="942" y="250" width="132" height="76" rx="7" fill="#dfeaf2"/><path d="M942 316h132v3q0 7-7 7h-118q-7 0-7-7z" fill="#b4c8d6"/><rect x="951" y="260" width="82" height="50" rx="5" fill="${C.ink}"/><path d="M966 300q26 10 52 0l-4-12h-44z" fill="${C.sun}"/>
     <path d="M978 284q-4-6 0-10M992 284q-4-6 0-10M1006 284q-4-6 0-10" stroke="#fff" stroke-width="2.500" fill="none" stroke-linecap="round"/><rect x="1040" y="260" width="27" height="13" rx="2" fill="#0d3b2c"/>

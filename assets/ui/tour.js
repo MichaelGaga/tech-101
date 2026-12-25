@@ -39,9 +39,9 @@ const Tour = (() => {
     if (s.need && (e.type === 'close' || e.type === 'min')) broken(s);
   }
   function end() {
-    state = 'end'; Desk.point(null); Desk.layer(null); store.set('tour-' + id, 0); store.done(id); pips(true); const n = nextUp('practice') || nextUp();
+    state = 'end'; Desk.point(null); Desk.layer(null); store.set('tour-' + id, 0); store.done(id); pips(true); const n = nextUp();
     coach(tr('Finished'), T.end[0], T.end[1], (n ? btn('c-go', `${tr('Next: {0}', n.title.split(':')[0])} ${ICON.next}`, 'go') : '') + btn('c-free', tr('Play on my own'))); Voice.say(...T.end);
-    q('#c-free').onclick = free; if (n) q('#c-go').onclick = () => n.part === 'practice' ? begin(n.id) : Desk.leave(() => play(n));
+    q('#c-free').onclick = free; if (n) q('#c-go').onclick = () => n.tour ? begin(n.id) : Desk.leave(() => play(n));
   }
   function free() {
     steps = null; state = 'idle'; id = 'free'; Desk.point(null); Desk.layer(null); Desk.capture = null; q('#c-pips').innerHTML = '';

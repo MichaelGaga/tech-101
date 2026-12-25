@@ -27,7 +27,7 @@ SAY = {
     "file explorer": "fairi ekisipurora", "title bar": "taitoro bha", "space bar": "sipeisi bha", "caps lock": "kepisi roko", "data link": "dheita rinki",
     "osi layers": "o esi ai reyasi", "recently deleted": "risenduri dhiritidhi", "operating system": "opureitingi sisitimu", "customer care": "kasitoma keya", "kind regards": "kaindi rigadzi", "touchpad": "tachipedhi",
     "connected, no internet": "konekitidhi, no intaneti", "wi-fi": "waifai", "windows": "windosi", "start": "sitati", "restart": "risitati", "notes": "noutsi",
-    "app": "apu", "apps": "apusi", "laptop": "raputopu", "desktop": "desikitopu", "password": "pasiwedhi", "enter": "enta", "backspace": "bhekisipeisi", "tab": "tabhu",
+    "app": "apu", "apps": "apusi", "laptop": "raputopu", "desktop": "desikitopu", "ram": "remu", "ssd": "esi esi dhi", "password": "pasiwedhi", "enter": "enta", "backspace": "bhekisipeisi", "tab": "tabhu",
     "chip": "chipu", "mac": "meki", "macos": "meki o esi", "ios": "ai o esi", "memory": "memori", "storage": "sitoreji", "printer": "purinda", "calculator": "karukureta",
     "network": "netiweki", "mouse": "mausi", "ctrl": "kontiroro", "shift": "shifuti", "alt": "oruti", "esc": "esikepu", "documents": "dhokumendisi", "back": "bheki",
     "tv": "tivhi", "gb": "gigabhaiti", "android": "andiroidhi", "kernel": "keneri", "maps": "mapisi", "torch": "tochi", "program": "purogiramu", "browser": "bhurauza",
@@ -40,7 +40,7 @@ SAY = {
     "advert": "adhivheti", "sponsored": "siponsadhi", "photos": "foutouzi", "remove": "rimuvhu", "file": "fairi", "edit": "editi", "view": "vhiyu", "copy": "kopi",
     "paste": "peisiti", "approved": "apuruvhudhi", "undo": "anidhu", "drag": "dhuregi", "tablet": "tabhureti", "data": "dheita", "center": "senta", "camera": "kamera", "save": "seivhi",
 }
-NUMBERS = {"16": "gumi nenhanhatu", "500": "mazana mashanu", "404": "ina ziro ina", "2019": "zviuru zviviri negumi nepfumbamwe", "10": "gumi", "2": "mbiri", "1": "imwe", "4": "ina"}
+NUMBERS = {"16": "gumi nenhanhatu", "500": "mazana mashanu", "404": "ina ziro ina", "2019": "zviuru zviviri negumi nepfumbamwe", "10": "gumi", "2": "mbiri", "1": "imwe", "4": "ina", "3": "tatu", "5": "shanu", "6": "nhanhatu", "7": "nomwe", "8": "sere", "9": "pfumbamwe"}
 ENGLISH = re.compile(r"\b(you|your|not|this|we|it|page|dear|reply|restart|turn)\b", re.I)
 
 
