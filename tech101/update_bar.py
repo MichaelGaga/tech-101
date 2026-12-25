@@ -24,6 +24,18 @@ WORDS = {
     "now": "Update now", "later": "Later", "close": "Close", "again": "Try again",
 }
 
+WORDS_SN = {
+    "looking": "Kutsvaga {app} itsva…",
+    "ready": "{app} {new} yagadzirira. Mune {old}.",
+    "newest": "Mune {app} itsva kupfuura dzese ({old}).",
+    "offline": "Tatadza kusvika kuGitHub izvozvi. Tarisai indaneti yenyu, moedza zvakare.",
+    "busy": "Tangai mapedza kudzidzira, mozodzvanya Update now.",
+    "downloading": "Kutora {app} {new}…  {pct}%",
+    "installing": "Kuisa update. {app} ichavhurika zvakare nguva shoma iri kutevera…",
+    "failed": "Update haina kupera. {why}",
+    "now": "Update now (izvozvi)", "later": "Gare gare", "close": "Vharai", "again": "Edzai zvakare",
+}
+
 
 class _Signals(QObject):
     checked = Signal(object, bool)

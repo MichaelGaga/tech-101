@@ -48,10 +48,10 @@ class Tester:
         self.wait(0.35)
         self.win.grab().save(str(self.out / f"{name}.png"))
 
-    def lessons(self, only: str) -> None:
+    def lessons(self, only: str, lang: str) -> None:
         from .paths import asset
         self.js(asset("test", "selftest.js").read_text(encoding="utf-8"))
-        self.js(f"selftestRun({json.dumps(only)})")
+        self.js(f"selftestRun({json.dumps(only)}, {json.dumps(lang)})")
         end = time.time() + 420
         while time.time() < end:
             name = self.js("window.selftestShot || ''")
@@ -61,6 +61,7 @@ class Tester:
             done = self.js("window.selftestResult || ''")
             if done:
                 r = json.loads(done)
+                self.js("window.selftestResult = ''")
                 self.log += r["log"]
                 assert r["ok"], "a lesson didn't work"
                 return
@@ -151,7 +152,7 @@ class Tester:
 
 
 def run(out: Path) -> int:
-    """Add --only=ideas, --only=practice or --only=keys to run a part."""
+    """Add --only=ideas, --only=practice or --only=keys to run a part, and --lang=en or --lang=sn for one language."""
     only = next((a[7:] for a in sys.argv if a.startswith("--only=")), "")
     out.mkdir(parents=True, exist_ok=True)
     os.environ["TECH101_DATA_DIR"] = tempfile.mkdtemp(prefix="tech101-selftest-")
@@ -160,7 +161,9 @@ def run(out: Path) -> int:
         t = Tester(out)
         t.log.append("the window opened")
         if only != "keys":
-            t.lessons(only)
+            for lang in ("en", "sn"):
+                if f"--lang={lang}" in sys.argv or not any(a.startswith("--lang=") for a in sys.argv):
+                    t.lessons(only, lang)
         if only in ("", "ideas"):
             t.progress()
             t.update_bar()

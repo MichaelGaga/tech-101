@@ -14,7 +14,7 @@ from PySide6.QtWidgets import QMainWindow, QVBoxLayout, QWidget
 from . import __version__
 from .keyguard import KeyGuard
 from .paths import asset, data_dir
-from .update_bar import UpdateBar
+from .update_bar import WORDS, WORDS_SN, UpdateBar
 
 BAR_STYLE = """
 #updateBar { background: #ffcf3f; border-bottom: 3px solid #23163a; }
@@ -62,6 +62,10 @@ class Bridge(QObject):
     def checkUpdates(self) -> None:  # noqa: N802 - called from the screens
         self.window_.update_bar.check()
 
+    @Slot(str)
+    def language(self, code: str) -> None:
+        self.window_.language = code
+
     @Slot(result=str)
     def version(self) -> str:
         return __version__
@@ -100,7 +104,8 @@ class Window(QMainWindow):
         box.setContentsMargins(0, 0, 0, 0)
         box.setSpacing(0)
         self.setCentralWidget(body)
-        self.update_bar = UpdateBar(self, is_busy=lambda: self.in_practice)
+        self.language = "en"
+        self.update_bar = UpdateBar(self, is_busy=lambda: self.in_practice, words=lambda: WORDS_SN if self.language == "sn" else WORDS)
         self.update_bar.setStyleSheet(BAR_STYLE)
         box.addWidget(self.update_bar)
         self.view = QWebEngineView(self)

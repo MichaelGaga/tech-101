@@ -65,7 +65,7 @@ function thing(k, tappable) {
     : `<g>${t.svg}</g>`;
 }
 function room(tappable) {
-  return `<svg class="room" viewBox="0 20 1200 620" preserveAspectRatio="xMidYMax meet" ${tappable ? 'role="group" aria-label="A living room"' : 'role="img" aria-label="A living room full of everyday things: a TV, a phone, a bank card, a microwave, a washing machine and a car outside"'}>
+  return `<svg class="room" viewBox="0 20 1200 620" preserveAspectRatio="xMidYMax meet" ${tappable ? `role="group" aria-label="${tr('A living room')}"` : `role="img" aria-label="${tr('A living room full of everyday things: a TV, a phone, a bank card, a microwave, a washing machine and a car outside')}"`}>
   ${ROOM_BACK}${thing('car', tappable)}${ROOM_FRONT_OF_CAR}${Object.keys(THINGS).filter(k => k !== 'car').map(k => thing(k, tappable)).join('')}</svg>`;
 }
 const only = k => { const [x, y, w, h] = THINGS[k].box; return `<svg class="only" viewBox="${x - 4} ${y - 4} ${w + 8} ${h + 8}" aria-hidden="true">${THINGS[k].svg}</svg>`; };
