@@ -88,7 +88,7 @@ const Desk = (() => {
   function snap(w, side) { w.snap = { w: w.w, h: w.h }; w.max = false; w.w = Math.floor(W() / 2); w.h = H(); w.x = side === 'l' ? 0 : W() - w.w; w.y = 0; place(w); emit('snap', w.app, { side }); }
   function wire(w) {
     const title = $('.title', w.el);
-    w.el.addEventListener('pointerdown', () => { if (top !== w) focus(w); }, true);
+    w.el.addEventListener('pointerdown', () => { if (top !== w) focus(w); emit('touch', w.app); }, true);
     $('.t-min', w.el).onclick = () => minimise(w); $('.t-max', w.el).onclick = () => toggleMax(w); $('.t-close', w.el).onclick = () => close(w);
     let last = 0, moved = false;
     drag(title, e => { if (e.target.closest('button')) return false; moved = false; return { x: w.x, y: w.y }; }, (s, dx, dy, e) => {
@@ -201,15 +201,16 @@ const Desk = (() => {
       $('#menubar', root).innerHTML = `<b>${top ? APPS[top.app].name : 'Desktop'}</b><span>File</span><span>Edit</span><span>View</span><span>Help</span><em>${ICON.wifi}${ICON.sound}${t}</em>`;
     }
   }
+  const playing = () => root.classList.contains('playing');   // a game is filling the screen, so the bar is out of the way
   function barClick(e) {
     const b = e.target.closest('button'); if (!b) return; const app = b.dataset.app;
     if (b.id === 'startbtn' || app === 'start') return menuShow(menu.hidden);
     const w = win(app); if (!w) return open(app); if (w.min) return unmin(w); if (w === top && look === 'win') return minimise(w); focus(w);
   }
   function menuShow(on) {
-    if (!menu || menu.hidden === !on) return; menu.hidden = !on;
+    if (!menu || menu.hidden === !on || on && playing()) return; menu.hidden = !on;
     if (on) { menu.innerHTML = `<b>${look === 'win' ? tr('All your apps') : 'Apps'}</b>${MENU().map(a => `<button data-app="${a}">${APPICON[a]}<span>${APPS[a].name}</span></button>`).join('')}<button data-off="restart">${ICON.restart}<span>${tr('Restart')}</span></button><button data-off="off">${ICON.power}<span>${tr('Turn off')}</span></button>`; }
-    drawBar(); if (on) emit('start');
+    const s = $('#startbtn', root); if (s) s.setAttribute('aria-expanded', on); emit(on ? 'start' : 'startoff');
   }
   function drawIcons() { const box = $('#icons', root); box.innerHTML = ICONS().map(a => `<button class="dicon" data-app="${a}">${APPICON[a]}<span>${APPS[a].name}</span></button>`).join(''); box.querySelectorAll('button').forEach(b => dbl(b, () => open(b.dataset.app))); }
   function setLook(l) { look = l; root.classList.toggle('mac-look', l === 'mac'); root.classList.toggle('win-look', l === 'win'); menuShow(false); if (l === 'win') running = new Set(wins.map(w => w.app)); drawBar(); requestAnimationFrame(() => wins.forEach(w => !w.min && place(w))); emit('look', null, { look: l }); }
@@ -220,9 +221,9 @@ const Desk = (() => {
     const ring = $('#ring', root), bub = $('#bubble', root); clearInterval(point.t); ring.hidden = bub.hidden = true; if (!get) return;
     const lay = () => {
       if (!root) return clearInterval(point.t); const t = get(); if (!t || !t.isConnected || !t.offsetParent && t.tagName !== 'svg') { ring.hidden = bub.hidden = true; return; }
-      const box = t.closest('.body'); if (box && t !== box) { const x = t.getBoundingClientRect(), y = box.getBoundingClientRect(); if (x.bottom > y.bottom + 2 && x.height < y.height || x.top < y.top - 2) t.scrollIntoView({ block: 'nearest' }); } const r = t.getBoundingClientRect(), p = pc().getBoundingClientRect(), pad = 6; if (!r.width) { ring.hidden = bub.hidden = true; return; } ring.hidden = false; bub.hidden = !text;
+      const box = t.closest('.body'); if (box && t !== box) { const x = t.getBoundingClientRect(), y = box.getBoundingClientRect(); if (x.bottom > y.bottom + 2 && x.height < y.height || x.top < y.top - 2) t.scrollIntoView({ block: 'nearest' }); } const r = t.getBoundingClientRect(), p = pc().getBoundingClientRect(), pad = 6; if (!r.width) { ring.hidden = bub.hidden = true; return; } ring.hidden = false; const say = tr((typeof text === 'function' ? text() : text) || ''); bub.hidden = !say;
       const x = r.left - p.left, y = r.top - p.top; Object.assign(ring.style, { left: x - pad + 'px', top: y - pad + 'px', width: r.width + pad * 2 + 'px', height: r.height + pad * 2 + 'px' });
-      bub.textContent = tr(typeof text === 'function' ? text() : text || ''); const bw = bub.offsetWidth, bh = bub.offsetHeight, below = y + r.height + 18, above = y - bh - 18; const up = below + bh > p.height - 8 && above > 0;
+      bub.textContent = say; const bw = bub.offsetWidth, bh = bub.offsetHeight, below = y + r.height + 18, above = y - bh - 18; const up = below + bh > p.height - 8 && above > 0;
       const bx = Math.max(8, Math.min(p.width - bw - 8, x + r.width / 2 - bw / 2)); bub.classList.toggle('up', up); bub.style.left = bx + 'px'; bub.style.top = (up ? above : Math.min(below, p.height - bh - 8)) + 'px'; bub.style.setProperty('--tip', Math.max(16, Math.min(bw - 16, x + r.width / 2 - bx)) + 'px');
     };
     lay(); point.t = setInterval(lay, 80);
@@ -234,7 +235,7 @@ const Desk = (() => {
     at(0); g.style.opacity = 1; await wait(120);
     const press = async () => { dot.setAttribute('r', 7); await wait(150); dot.setAttribute('r', 0); await wait(130); };
     for (const m of moves) { const t = m.to && m.to(); if (!root) break; if (t) { const r = t.getBoundingClientRect(); x = r.left - p.left + r.width * (m.fx ?? .5); y = r.top - p.top + r.height * (m.fy ?? .5); at(800); await wait(calm() ? 500 : 900); }
-      if (!root) break; if (m.act === 'click') await press(); if (m.act === 'dbl') { await press(); await press(); }
+      if (!root) break; if (m.act === 'click' || m.act === 'right') await press(); if (m.act === 'dbl') { await press(); await press(); }
       if (m.by) { dot.setAttribute('r', 7); await wait(250); x += m.by[0]; y += m.by[1]; at(1100); await wait(calm() ? 600 : 1250); dot.setAttribute('r', 0); } await wait(350); }
     g.style.opacity = 0; showing = false;
   }
@@ -250,6 +251,8 @@ const Desk = (() => {
   }
   const goFull = () => Host.full(true, root);
   function onFs() { if (root && !Host.app && !document.fullscreenElement && !expectExit && $('#veil', root).hidden) takeBreak('esc'); setTimeout(fit, 120); }
+  // Slides windows off the pictures on the desktop, when a lesson is about to ask for one.
+  function uncover() { const r = $('#icons', root), edge = r.offsetLeft + r.offsetWidth + 10; wins.forEach(w => { if (w.min || !w.max && w.x >= edge) return; w.max = false; w.snap = null; w.w = Math.min(w.w, W() - edge - 8); w.x = Math.max(edge, w.x); place(w); }); }
   const fit = () => root && wins.forEach(w => !w.min && place(w));
   function hostKey(k) {
     if (!root || !$('#boot', root).hidden) return; if (!$('#veil', root).hidden) return;
@@ -258,6 +261,7 @@ const Desk = (() => {
   }
   function keys(e) {
     if (!root) return; emit('key', null, { key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, repeat: e.repeat });
+    if (e.key === 'Escape') { menuShow(false); $('#ctx', root).hidden = true; const b = top && $('.ask [data-a=back]', top.el); if (b) b.click(); }
     if (e.key === 'Meta' && !e.repeat && !Host.app) { e.preventDefault(); hostKey('start'); }
     if (e.altKey && e.key === 'F4') { e.preventDefault(); if (!Host.app) hostKey('close'); }
     if (e.ctrlKey && /^[+=\-0rwtnpfsoj]$/i.test(e.key) || /^F([1-9]|1[0-2])$/.test(e.key)) { e.preventDefault(); if (/^s$/i.test(e.key) && top && top.app === 'notes') { const b = $('[data-save]', top.el); if (b) b.click(); } }
@@ -276,13 +280,15 @@ const Desk = (() => {
     c.innerHTML = `<button data-c="copy">Copy</button>${t.matches('textarea,input') ? '<button data-c="paste">Paste</button>' : ''}`; c.hidden = false; c.style.left = Math.min(e.clientX - p.left, p.width - 130) + 'px'; c.style.top = Math.min(e.clientY - p.top, p.height - 110) + 'px';
     c.onpointerdown = ev => ev.preventDefault(); c.onclick = ev => { const k = ev.target.dataset.c; if (!k) return; c.hidden = true; if (f) f.focus(); else if (t.matches('textarea,input')) t.focus(); k === 'copy' ? copy() : paste(); };
   }
-  function onCapture(e) { if (!root) return; if (e.type === 'pointerdown') { const c = $('#ctx', root); if (!c.hidden && !c.contains(e.target)) c.hidden = true; } if (e.type === 'click' && eaten) { eaten = false; e.preventDefault(); e.stopPropagation(); return; } if (e.type === 'pointerdown') eaten = false; if (!capture || !$('.pc', root).contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') { eaten = true; capture(e.target); } }
+  function onCapture(e) { if (!root) return; if (e.type === 'pointerdown') { const c = $('#ctx', root); if (!c.hidden && !c.contains(e.target)) c.hidden = true;
+    // A press anywhere else puts the Start list away. Start itself does that with its own click.
+    if (!menu.hidden && !menu.contains(e.target) && (capture || !e.target.closest('#startbtn,.dock [data-app=start]'))) menuShow(false); } if (e.type === 'click' && eaten) { eaten = false; e.preventDefault(); e.stopPropagation(); return; } if (e.type === 'pointerdown') eaten = false; if (!capture || !$('.pc', root).contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') { eaten = true; capture(e.target); } }
   // Starting up again: what people mean by turning it off and on.
   async function restart() {
     menuShow(false); point(null); const b = $('#boot', root); wins.forEach(w => w.el.remove()); wins = []; top = null; running = new Set(); drawBar(); b.hidden = false;
     for (const t of BOOT) { if (!root) return; b.innerHTML = `<div>${LOGO}<p>${tr(t)}</p><i></i></div>`; Voice.say(t); await wait(calm() ? 700 : 1700); } if (!root) return; b.hidden = true; b.innerHTML = ''; emit('restarted');
   }
-  function layer(html) { const l = $('#layer', root); l.classList.remove('under'); l.hidden = !html; l.innerHTML = html || ''; return l; }
+  function layer(html) { const l = $('#layer', root); l.classList.remove('under'); root.classList.toggle('playing', /class="play"/.test(html || '')); if (html) menuShow(false); l.hidden = !html; l.innerHTML = html || ''; return l; }
   function freeze(app) { const w = win(app); if (!w) return; w.frozen = true; w.el.classList.add('frozen'); retitle(w, tr('not answering')); $('.body', w.el).addEventListener('pointerdown', () => emit('stuck', app)); }
   function leave(then) {
     clearInterval(point.t); Voice.stop(); timers.forEach(clearInterval); timers = []; expectExit = true; const done = () => { document.removeEventListener('fullscreenchange', onFs); ['copy', 'cut'].forEach(k => document.removeEventListener(k, onCopy)); document.removeEventListener('paste', onPaste); ['pointerdown', 'click'].forEach(k => document.removeEventListener(k, onCapture, true)); Host.onKey = () => {}; capture = null; removeEventListener('keydown', keys, true); removeEventListener('resize', fit); if (root) root.remove(); root = null; menu = null; listeners = []; showing = false; document.body.classList.remove('locked'); expectExit = false; (typeof then === 'function' ? then : onLeave)(); };
@@ -293,11 +299,11 @@ const Desk = (() => {
     wins = []; top = null; seq = 10; look = 'win'; running = new Set(); docs = []; clip = ''; shop = {}; capture = null; helper = opts.helper || null; onLeave = opts.onLeave; listeners = [];
     drawIcons(); drawBar(); timers.push(setInterval(() => root && drawBar(), 30000));
     bar.onclick = barClick; menu.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('off' in b.dataset) { menuShow(false); if (b.dataset.off === 'restart') return restart(); return takeBreak(); } open(b.dataset.app); };
-    space.addEventListener('pointerdown', e => { if (!e.target.closest('.dicon')) root.querySelectorAll('.dicon.sel').forEach(x => x.classList.remove('sel')); menuShow(false); });
+    space.addEventListener('pointerdown', e => { if (!e.target.closest('.dicon')) root.querySelectorAll('.dicon.sel').forEach(x => x.classList.remove('sel')); });
     $('#takebreak', root).onclick = () => takeBreak(); document.addEventListener('fullscreenchange', onFs); addEventListener('keydown', keys, true); addEventListener('resize', fit); ['copy', 'cut'].forEach(k => document.addEventListener(k, onCopy)); document.addEventListener('paste', onPaste); ['pointerdown', 'click'].forEach(k => document.addEventListener(k, onCapture, true)); $('.pc', root).addEventListener('contextmenu', other); $('.pc', root).addEventListener('pointerup', e => { if (e.button === 2) return other(e); setTimeout(() => { if (!root) return; const t = String(getSelection()).trim(); if (t && e.target.closest && getSelection().anchorNode && $('.pc', root).contains(getSelection().anchorNode)) emit('select', null, { text: t }); }, 0); }); Host.onKey = hostKey;
     const vb = $('#c-voice', root); voiceBtn(vb); vb.onclick = () => { Voice.toggle(); voiceBtn(vb); };
     goFull(); setTimeout(fit, 300);
   }
-  return { start, leave, open, emit, snap, name: a => APPS[a].name, setClip: t => { clip = t; }, layer, freeze, restart, saveDoc, hostKey, dirty, docs: () => docs, addDoc: (name, text) => { const d = { id: 'd' + (++seq), name, at: 'Documents', type: 'n', text }; docs.push(d); refresh(); return d; }, set capture(f) { capture = f; }, shop: o => { Object.assign(shop, o); drawIcons(); drawBar(); refresh(); }, clear: () => { wins.slice().forEach(w => { w.frozen = false; close(w, true); }); layer(null); docs = []; clip = ''; shop = {}; capture = null; drawIcons(); drawBar(); }, win, setLook, point, ghost, unmin, focus, close, on: f => { listeners.push(f); return () => { listeners = listeners.filter(x => x !== f); }; }, q: s => $(s, root), get look() { return look; }, get wins() { return wins; }, get root() { return root; }, get top() { return top; }, place, toggleMax };
+  return { start, leave, open, emit, snap, menu: menuShow, uncover, get has() { return !!shop.have; }, name: a => APPS[a].name, setClip: t => { clip = t; }, layer, freeze, restart, saveDoc, hostKey, dirty, docs: () => docs, addDoc: (name, text) => { const d = { id: 'd' + (++seq), name, at: 'Documents', type: 'n', text }; docs.push(d); refresh(); return d; }, set capture(f) { capture = f; }, shop: o => { Object.assign(shop, o); drawIcons(); drawBar(); refresh(); }, clear: () => { wins.slice().forEach(w => { w.frozen = false; close(w, true); }); layer(null); docs = []; clip = ''; shop = {}; capture = null; drawIcons(); drawBar(); }, win, setLook, point, ghost, unmin, focus, close, on: f => { listeners.push(f); return () => { listeners = listeners.filter(x => x !== f); }; }, q: s => $(s, root), get look() { return look; }, get wins() { return wins; }, get root() { return root; }, get top() { return top; }, place, toggleMax };
 })();
 const BOOT = ['Waking up the parts.', 'Fetching the operating system from the cupboard.', 'Laying out a clean, empty desk.'];

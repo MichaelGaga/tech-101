@@ -23,11 +23,19 @@ window.selftest = async (only, lang) => {
   }
   for (const l of ALL.filter(x => x.tour && only !== 'ideas')) {
     const n = TOURS[l.id].steps.length; for (let i = 0; i < n; i++) {
-      store.set('tour-' + l.id, i); Tour.start(l.id, '', route); for (let w = 0; Tour.state === 'idle' && w < 200; w++) await wait(50); const s = TOURS[l.id].steps[i]; for (let w = 0; w < 40 && Tour.state === 'step' && s.at && !s.hint && q('#ring').hidden; w++) await wait(50);
-      if (Tour.step !== i || !/step|good/.test(Tour.state)) throw new Error(`${l.title}, step ${i + 1}: ended up ${Tour.state} at ${Tour.step + 1}`); if (Tour.state === 'step' && s.at && !s.hint && q('#ring').hidden) throw new Error(`${l.title}, step ${i + 1}: nothing to point at`);
+      store.set('tour-' + l.id, i); Tour.start(l.id, '', route); for (let w = 0; Tour.state === 'idle' && w < 200; w++) await wait(50); const s = TOURS[l.id].steps[i]; for (let w = 0; w < 40 && Tour.state === 'step' && s.at && !s.maybe && !s.hint && q('#ring').hidden; w++) await wait(50);
+      if (Tour.step !== i || !/step|good/.test(Tour.state)) throw new Error(`${l.title}, step ${i + 1}: ended up ${Tour.state} at ${Tour.step + 1}`); if (Tour.state === 'step' && s.at && !s.maybe && !s.hint && q('#ring').hidden) throw new Error(`${l.title}, step ${i + 1}: nothing to point at`);
       if (i === 1) await shot(`${l.id}-step2`); Desk.leave(); await wait(60);
     }
     store.set('tour-' + l.id, 0); log.push(`${l.id} ${l.title}: all ${n} steps can be reached`);
+  }
+  if (only !== 'ideas') {   // whatever opens has to shut again
+    const down = s => q(s).dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: 5, clientY: 5 })), up = () => !q('#startmenu').hidden, must = (ok, what) => { if (!ok) throw new Error('did not open and shut: ' + what); };
+    const begin = async (id, i) => { store.set('tour-' + id, i); Tour.start(id, '', route); for (let w = 0; Tour.state === 'idle' && w < 100; w++) await wait(50); };
+    await begin('p3', 1); press('#startbtn'); must(up(), 'Start'); press('#startbtn'); must(!up(), 'Start, pressed again'); press('#startbtn'); down('.wall'); must(!up(), 'Start, desktop pressed'); press('#startbtn'); dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); must(!up(), 'Start, Esc'); Desk.leave(); await wait(60);
+    await begin('p2', 1); down('#startbtn'); press('#startbtn'); must(up(), 'Start, once found'); press('#c-next'); must(up() && Tour.step === 2, 'the list step'); press('#startbtn'); must(!up() && Tour.state === 'good', 'putting the list away'); Desk.leave(); await wait(60);
+    await begin('p1', 4); q('.flower').dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })); must(!q('.minimenu').hidden, 'the flower list'); await shot('p1-list'); down('.play'); must(q('.minimenu').hidden, 'the flower list, pressed elsewhere'); Desk.leave(); await wait(60);
+    ['p1', 'p2', 'p3'].forEach(x => store.set('tour-' + x, 0)); log.push('Start and the small lists open and shut');
   }
   if (Lang.missing.size) throw new Error('not in Shona yet: ' + [...Lang.missing].slice(0, 20).join(' | ')); if (tight.size) log.push('words that are wider than their button: ' + [...tight].join(' | '));
   log.push(Voice.ok ? `reading aloud: ${Voice.asked.size} lines asked for, ${Voice.missing.size} without a recording` : 'reading aloud: no recordings in this build'); if (Voice.missing.size) throw new Error('no recording for: ' + [...Voice.missing].slice(0, 40).join(' | '));
