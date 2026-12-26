@@ -133,7 +133,7 @@ const Desk = (() => {
     const go = () => { const h = w.tabs[w.tab], k = h.at(-1), p = pg(k); b.innerHTML = `<div class="tabrow">${w.tabs.map((t, i) => `<span class="${i === w.tab ? 'on' : ''}"><button data-t="${i}">${pg(t.at(-1))[1]}</button><button data-x="${i}" aria-label="${tr('Close this tab')}">${ICON.cross}</button></span>`).join('')}<button class="newtab" aria-label="${tr('New tab')}">+</button></div><div class="tools"><button class="btn small plain" data-back ${h.length < 2 ? 'disabled' : ''}>${ICON.back} Back</button><input class="addr" aria-label="${tr('Address bar')}" spellcheck="false" autocomplete="off" value="${k.startsWith('?') ? esc(k.slice(1)) : p[0]}"></div><div class="page">${p[2]}</div>`;
       const i = $('.addr', b); i.onfocus = () => i.select(); i.onkeydown = e => { if (e.key !== 'Enter') return; const v = i.value.trim(); if (!v) return; const hit = Object.entries(PAGES()).map(x => [x[0], x[1][0]]).find(x => x[1] === v.toLowerCase().replace(/^https?:\/\//, ''))?.[0]; h.push(hit || '?' + v); go(); emit(hit ? 'nav' : 'search', 'web', { page: hit, typed: true, q: v }); };
       $('[data-back]', b).onclick = () => { h.pop(); go(); emit('back1', 'web', { page: h.at(-1) }); }; $('.newtab', b).onclick = () => { w.tabs.push(['home']); w.tab = w.tabs.length - 1; go(); emit('newtab', 'web'); };
-      b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { w.tab = +x.dataset.t; go(); emit('tab', 'web', { page: w.tabs[w.tab].at(-1) }); }); b.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { const was = w.tabs[+x.dataset.x].at(-1); w.tabs.splice(+x.dataset.x, 1); if (!w.tabs.length) w.tabs.push(['home']); w.tab = Math.min(w.tab, w.tabs.length - 1); go(); emit('closetab', 'web', { page: was }); });
+      b.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { w.tab = +x.dataset.t; go(); emit('tab', 'web', { page: w.tabs[w.tab].at(-1) }); }); b.querySelectorAll('[data-x]').forEach(x => x.onclick = () => { const was = w.tabs[+x.dataset.x].at(-1); w.tabs.splice(+x.dataset.x, 1); if (+x.dataset.x < w.tab) w.tab--; if (!w.tabs.length) w.tabs.push(['home']); w.tab = Math.min(w.tab, w.tabs.length - 1); go(); emit('closetab', 'web', { page: was }); });
       b.querySelectorAll('[data-p]').forEach(a => a.onclick = e => { e.preventDefault(); h.push(a.dataset.p); go(); emit('nav', 'web', { page: a.dataset.p }); }); const trap = $('[data-trap]', b); if (trap) trap.onclick = () => emit('trap', 'web'); };
     w.go = k => { w.tabs[w.tab].push(k); go(); }; go();
   }
@@ -176,7 +176,7 @@ const Desk = (() => {
   function shopfront(w) {
     const b = $('.body', w.el), S = shop; const real = S.busy ? `<div class="load2"><i></i><small>${S.busy}</small></div>` : !S.have ? '<button class="btn small" data-get>Install</button>' : !S.updated && S.news ? '<button class="btn small go" data-up>Update</button>' : '<button class="btn small" data-open>Open</button>';
     b.innerHTML = `<div class="tools"><b>${tr('Two apps found for \u201cgarden diary\u201d')}</b></div><ul class="rows apps"><li>${APPICON.diary}<span><b>Garden diary</b>${tr('By Green Shed. Used by 40,000 people. Free.')}</span>${real}</li><li class="copycat">${APPICON.copycat}<span><b>GARDEN DIARY PRO FREE!!!</b>${tr('By qx77. Used by 12 people. Wants your contacts.')}</span><button class="btn small" data-fake>Install</button></li></ul>`;
-    const job = (texts, end) => { let i = 0; const t = () => { if (!root) return; if (i === texts.length) { S.busy = ''; end(); refresh(); return; } S.busy = texts[i++]; refresh(); setTimeout(t, calm() ? 500 : 1100); }; t(); };
+    const job = (texts, end) => { let i = 0; const t = () => { if (!root || S !== shop) return; if (i === texts.length) { S.busy = ''; end(); refresh(); return; } S.busy = texts[i++]; refresh(); setTimeout(t, calm() ? 500 : 1100); }; t(); };
     const g = $('[data-get]', b), u = $('[data-up]', b), o = $('[data-open]', b); $('[data-fake]', b).onclick = () => emit('fakeapp', 'shop');
     if (g) g.onclick = () => job([tr('Fetching a copy\u2026'), tr('Checking it is genuine\u2026'), tr('Putting it in the cupboard\u2026')], () => { S.have = true; drawIcons(); drawBar(); emit('installed', 'shop'); }); if (u) u.onclick = () => job([tr('Fetching the new version\u2026'), tr('Swapping the old one out\u2026')], () => { S.updated = true; S.news = false; emit('updated', 'shop'); }); if (o) o.onclick = () => open('diary');
   }
@@ -246,8 +246,9 @@ const Desk = (() => {
     const v = veil(`<h2>${why === 'esc' ? tr('Full screen closed') : tr('Take a break?')}</h2><p>${why === 'esc' ? tr('That was the Esc key. Nothing is lost: your windows are just as you left them.') : tr('Your place is saved, so you can pick up where you left off.')}</p>
       ${helper ? `<label for="hcode">${tr('Your helper has asked for a code before leaving')}</label><input id="hcode" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="${tr('4 numbers')}"><p class="hint" id="hmsg" role="status">${tr('Ask whoever is helping you.')}</p>` : ''}
       <div class="row"><button class="btn" id="v-stay">${ICON.play} ${tr('Keep practising')}</button><button class="btn plain" id="v-go">${tr('Leave practice')}</button></div>`);
-    $('#v-stay', v).onclick = () => { veil(''); if (!Host.isFull) goFull(); emit('back'); };
+    Voice.stop(); $('#v-stay', v).onclick = () => { veil(''); if (!Host.isFull) goFull(); emit('back'); };
     $('#v-go', v).onclick = () => { if (helper && $('#hcode', v).value !== helper) { $('#hmsg', v).textContent = tr('That isn\u2019t the code. Ask your helper, or keep practising.'); return; } leave(); };
+    const code = $('#hcode', v); if (code) code.onkeydown = e => { if (e.key === 'Enter') $('#v-go', v).click(); };
   }
   const goFull = () => Host.full(true, root);
   function onFs() { if (root && !Host.app && !document.fullscreenElement && !expectExit && $('#veil', root).hidden) takeBreak('esc'); setTimeout(fit, 120); }
@@ -285,8 +286,8 @@ const Desk = (() => {
     if (!menu.hidden && !menu.contains(e.target) && (capture || !e.target.closest('#startbtn,.dock [data-app=start]'))) menuShow(false); } if (e.type === 'click' && eaten) { eaten = false; e.preventDefault(); e.stopPropagation(); return; } if (e.type === 'pointerdown') eaten = false; if (!capture || !$('.pc', root).contains(e.target)) return; e.preventDefault(); e.stopPropagation(); if (e.type === 'pointerdown') { eaten = true; capture(e.target); } }
   // Starting up again: what people mean by turning it off and on.
   async function restart() {
-    menuShow(false); point(null); const b = $('#boot', root); wins.forEach(w => w.el.remove()); wins = []; top = null; running = new Set(); drawBar(); b.hidden = false;
-    for (const t of BOOT) { if (!root) return; b.innerHTML = `<div>${LOGO}<p>${tr(t)}</p><i></i></div>`; Voice.say(t); await wait(calm() ? 700 : 1700); } if (!root) return; b.hidden = true; b.innerHTML = ''; emit('restarted');
+    menuShow(false); point(null); const me = root, b = $('#boot', root); wins.forEach(w => w.el.remove()); wins = []; top = null; running = new Set(); drawBar(); b.hidden = false;
+    for (const t of BOOT) { if (root !== me) return; b.innerHTML = `<div>${LOGO}<p>${tr(t)}</p><i></i></div>`; Voice.say(t); await wait(calm() ? 700 : 1700); } if (root !== me) return; b.hidden = true; b.innerHTML = ''; emit('restarted');
   }
   function layer(html) { const l = $('#layer', root); l.classList.remove('under'); root.classList.toggle('playing', /class="play"/.test(html || '')); if (html) menuShow(false); l.hidden = !html; l.innerHTML = html || ''; return l; }
   function freeze(app) { const w = win(app); if (!w) return; w.frozen = true; w.el.classList.add('frozen'); retitle(w, tr('not answering')); $('.body', w.el).addEventListener('pointerdown', () => emit('stuck', app)); }

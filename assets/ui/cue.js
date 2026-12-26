@@ -15,7 +15,14 @@ const Cue = (() => {
     if (next && !next.disabled && !document.querySelector('#q-next')) list = [next];
     else if (next) { for (const s of WHAT[kind] || []) { list = [...main().querySelectorAll(s)]; if (list.length) break; } if (kind === 'desk' && !list.length) list = [...main().querySelectorAll('[data-o]')]; }
     else if (home) list = [home];
-    list.forEach(x => x.classList.add('cue')); if (!pressed && list[0] && !list[0].matches(ANSWERS)) hand(list[0]);
+    list.forEach(x => x.classList.add('cue')); if (!pressed && list[0] && !list[0].matches(ANSWERS)) hand(list[0]); reveal(list);
+  }
+  // On a low screen the thing to press next, or the words that answer a press, can end up behind the bar at the bottom. Bring them up.
+  function reveal(list) {
+    const bar = document.querySelector('.lfoot'); if (!bar || View3D.on) return; const next = list.filter(x => !bar.contains(x)), words = pressed ? [...main().querySelectorAll('.why, .say3')] : [];
+    const at = [...(next[0] && next[0].matches(ANSWERS) ? next : next.slice(0, 1)), ...words].map(x => x.getBoundingClientRect()).filter(r => r.width); if (!at.length) return;
+    const under = Math.max(...at.map(r => r.bottom)) - bar.getBoundingClientRect().top + 14, room = Math.min(...at.map(r => r.top)) - 8;
+    if (under > 14 && room > 0) scrollBy({ top: Math.min(under, room), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   }
   function hand(x) {
     const r = x.getBoundingClientRect(), m = main().getBoundingClientRect(); if (!r.width) return; const h = document.createElement('i'); h.className = 'taphere'; h.innerHTML = HAND;

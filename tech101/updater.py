@@ -10,6 +10,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -149,7 +150,10 @@ def installer_script(setup: Path, folder: Path, pid: int) -> str:
 
 def prepare(rel: Release, progress: Callable[[int], None] = lambda pct: None) -> Path:
     """Download the update and write the batch file that finishes it. Returns the batch file."""
-    work = Path(tempfile.mkdtemp(prefix=APP.replace(" ", "-") + "-update-"))
+    name = APP.replace(" ", "-") + "-update-"
+    for old in Path(tempfile.gettempdir()).glob(name + "*"):      # left by a download that didn't finish
+        shutil.rmtree(old, ignore_errors=True)
+    work = Path(tempfile.mkdtemp(prefix=name))
     setup = download(rel, work / "setup.exe", progress)
     text = installer_script(setup, app_dir(), os.getpid())
     script = work / "update.cmd"

@@ -25,6 +25,9 @@ BAR_STYLE = """
 """
 
 
+HOME = asset("ui", "index.html")
+
+
 def progress_file() -> Path:
     return data_dir() / "progress.json"
 
@@ -36,6 +39,7 @@ class Bridge(QObject):
     def __init__(self, window: "Window"):
         super().__init__(window)
         self.window_ = window
+        self.unsaved: str | None = None
 
     @Slot(result=str)
     def load(self) -> str:
@@ -47,12 +51,22 @@ class Bridge(QObject):
 
     @Slot(str)
     def save(self, text: str) -> None:
-        if not isinstance(json.loads(text), dict):
+        self.unsaved = text
+        self.write()
+
+    def write(self, tries: int = 20) -> None:
+        """A virus checker can hold the file for a moment, so a write that fails is tried again shortly."""
+        if self.unsaved is None:
             return
         f = progress_file()
         tmp = f.with_suffix(".tmp")
-        tmp.write_text(text, encoding="utf-8")
-        tmp.replace(f)
+        try:
+            tmp.write_text(self.unsaved, encoding="utf-8")
+            tmp.replace(f)
+            self.unsaved = None
+        except OSError:
+            if tries:
+                QTimer.singleShot(500, lambda: self.write(tries - 1))
 
     @Slot(bool)
     def practice(self, on: bool) -> None:
@@ -79,7 +93,7 @@ class Page(QWebEnginePage):
         self.errors: list[str] = []
 
     def acceptNavigationRequest(self, url, kind, main):  # noqa: N802
-        return url.isLocalFile()
+        return url.isLocalFile() and url.fileName() == HOME.name   # not a picture somebody dropped on the window
 
     def createWindow(self, kind):  # noqa: N802
         return None
@@ -94,8 +108,10 @@ class Window(QMainWindow):
         super().__init__()
         self.setWindowTitle("Tech 101")
         self.setWindowIcon(QIcon(str(asset("icon.png"))))
-        self.resize(1360, 860)
+        room = self.screen().availableGeometry()
         self.setMinimumSize(760, 560)
+        self.resize(min(1360, room.width() - 60), min(860, room.height() - 60))
+        self.crashes = 0
         self.in_practice = False
         self.was_max = False
         self.guard: KeyGuard | None = None
@@ -111,6 +127,7 @@ class Window(QMainWindow):
         self.view = QWebEngineView(self)
         self.profile = QWebEngineProfile(self)           # nothing kept by the web part: progress is ours
         self.page = Page(self.profile, self)
+        self.page.renderProcessTerminated.connect(self.on_crash)
         self.view.setPage(self.page)
         s = self.page.settings()
         s.setAttribute(QWebEngineSettings.WebAttribute.LocalContentCanAccessRemoteUrls, False)
@@ -121,8 +138,27 @@ class Window(QMainWindow):
         self.channel.registerObject("bridge", self.bridge)
         self.page.setWebChannel(self.channel)
         box.addWidget(self.view, 1)
-        self.view.load(QUrl.fromLocalFile(str(asset("ui", "index.html"))))
+        self.view.load(QUrl.fromLocalFile(str(HOME)))
         self.view.setFocus()
+
+    def open_up(self) -> None:
+        """Fills a small screen, so the buttons along the bottom are never hidden behind the taskbar."""
+        room = self.screen().availableGeometry()
+        self.showMaximized() if room.width() < 1420 or room.height() < 940 else self.show()
+
+    def come_forward(self) -> None:
+        self.setWindowState(self.windowState() & ~Qt.WindowState.WindowMinimized)
+        self.show()
+        self.raise_()
+        self.activateWindow()
+
+    def on_crash(self, status, code) -> None:
+        """The part that draws the screens stopped. Nobody should be left with a blank page, so open it again."""
+        if status == QWebEnginePage.RenderProcessTerminationStatus.NormalTerminationStatus or self.crashes >= 3:
+            return
+        self.crashes += 1
+        self.set_practice(False)
+        QTimer.singleShot(300, self.view.reload)
 
     # -- the practice computer fills the screen ---------------------------------------------------
     def set_practice(self, on: bool) -> None:
@@ -140,8 +176,7 @@ class Window(QMainWindow):
                 self.guard.stop()
                 self.guard = None
             self.showMaximized() if self.was_max else self.showNormal()
-            if self.update_bar.release and not self.update_bar.isVisible():
-                QTimer.singleShot(400, lambda: self.update_bar.on_checked(self.update_bar.release, quiet=True))
+            QTimer.singleShot(400, self.update_bar.come_back)
         self.view.setFocus()
 
     def closeEvent(self, event) -> None:  # noqa: N802
@@ -150,4 +185,5 @@ class Window(QMainWindow):
             self.guard.stop()
             self.guard = None
         self.in_practice = False
+        self.bridge.write(0)
         event.accept()

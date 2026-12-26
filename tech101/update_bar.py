@@ -16,11 +16,10 @@ WORDS = {
     "looking": "Looking for a newer {app}…",
     "ready": "{app} {new} is ready. You have {old}.",
     "newest": "You have the newest {app} ({old}).",
-    "offline": "Couldn't reach GitHub just now. Check your internet and try again.",
-    "busy": "Finish practising first, then press Update now.",
+    "offline": "Couldn't look for updates just now. Check your internet and try again.",
     "downloading": "Downloading {app} {new}…  {pct}%",
     "installing": "Installing the update. {app} will open again in a moment…",
-    "failed": "The update didn't finish. {why}",
+    "failed": "The update didn't finish, and nothing has changed. Check your internet and try again.",
     "now": "Update now", "later": "Later", "close": "Close", "again": "Try again",
 }
 
@@ -28,11 +27,10 @@ WORDS_SN = {
     "looking": "Kutsvaga {app} itsva…",
     "ready": "{app} {new} yagadzirira. Mune {old}.",
     "newest": "Mune {app} itsva kupfuura dzese ({old}).",
-    "offline": "Tatadza kusvika kuGitHub izvozvi. Tarisai indaneti yenyu, moedza zvakare.",
-    "busy": "Tangai mapedza kudzidzira, mozodzvanya Update now.",
+    "offline": "Tatadza kutsvaga update izvozvi. Tarisai indaneti yenyu, moedza zvakare.",
     "downloading": "Kutora {app} {new}…  {pct}%",
     "installing": "Kuisa update. {app} ichavhurika zvakare nguva shoma iri kutevera…",
-    "failed": "Update haina kupera. {why}",
+    "failed": "Update haina kupera, uye hapana chachinja. Tarisai indaneti yenyu, moedza zvakare.",
     "now": "Update now (izvozvi)", "later": "Gare gare", "close": "Vharai", "again": "Edzai zvakare",
 }
 
@@ -52,6 +50,8 @@ class UpdateBar(QFrame):
         super().__init__(window)
         self.window_, self.is_busy, self.words = window, is_busy, words
         self.release, self.checking, self.updating = None, False, False
+        self.wanted = False      # there is something to say, even while practice keeps the bar hidden
+        self.script = None       # (version, batch file) of an update that is downloaded and waiting
         self.setObjectName("updateBar")
         self.setAttribute(Qt.WA_StyledBackground, True)
         row = QHBoxLayout(self)
@@ -63,7 +63,7 @@ class UpdateBar(QFrame):
         self.later = QPushButton()
         self.go = QPushButton()
         self.go.setObjectName("primary")
-        self.later.clicked.connect(self.hide)
+        self.later.clicked.connect(self.dismiss)
         self.go.clicked.connect(self.update_now)
         for b in (self.later, self.go):
             b.setCursor(Qt.PointingHandCursor)
@@ -90,7 +90,16 @@ class UpdateBar(QFrame):
         self.later.setText(self.words()[later])
         self.go.setEnabled(True)
         self.later.setEnabled(True)
-        self.show()
+        self.wanted = True
+        self.come_back()
+
+    def come_back(self) -> None:
+        """Shows the bar if it has something to say, but never on top of practice."""
+        self.setVisible(self.wanted and not self.is_busy())
+
+    def dismiss(self) -> None:
+        self.wanted = False
+        self.hide()
 
     # -- looking for a newer version ------------------------------------------------------------
     def check(self, quiet: bool = False) -> None:
@@ -114,10 +123,7 @@ class UpdateBar(QFrame):
     # -- installing it --------------------------------------------------------------------------
     def update_now(self) -> None:
         rel = self.release
-        if rel is None or self.updating:
-            return
-        if self.is_busy():
-            self.say(self.words()["busy"], "now", "later")
+        if rel is None or self.updating or self.is_busy():
             return
         if not updater.can_update():
             QDesktopServices.openUrl(QUrl(rel.page))
@@ -125,6 +131,9 @@ class UpdateBar(QFrame):
         self.updating = True
         self.go.setEnabled(False)
         self.later.setEnabled(False)
+        if self.script and self.script[0] == rel.version and self.script[1].exists():
+            self.on_ready(self.script[1])
+            return
         self.msg.setText(self._say("downloading", pct=0))
 
         def work():
@@ -136,8 +145,9 @@ class UpdateBar(QFrame):
 
     def on_ready(self, script) -> None:
         self.updating = False
-        if self.is_busy():                       # a job was started while it downloaded
-            self.say(self.words()["busy"], "now", "later")
+        self.script = (self.release.version, script)
+        if self.is_busy():                       # practice was started while it downloaded: ask again afterwards
+            self.say(self._say("ready"), "now", "later")
             return
         self.msg.setText(self._say("installing"))
         QTimer.singleShot(700, lambda: self._finish(script))
@@ -156,4 +166,5 @@ class UpdateBar(QFrame):
 
     def on_failed(self, why: str) -> None:
         self.updating = False
-        self.say(self._say("failed", why=why), "again", "later")
+        self.say(self._say("failed"), "again", "later")
+        self.msg.setToolTip(why)

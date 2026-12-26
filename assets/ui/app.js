@@ -81,5 +81,6 @@ let size = 0; const setSize = n => { size = Math.max(0, Math.min(3, n)); store.s
 const voiceBtn = b => { b.hidden = !Voice.ok; b.setAttribute('aria-pressed', Voice.on); b.innerHTML = `${ICON.sound}<span>${Voice.on ? tr('Reading aloud') : tr('Read to me')}</span>`; };
 Host.ready.then(() => Voice.load()).then(() => {
   [COURSE, ALL, IDEAS, ROOM_FACTS, THREE, CHECKS, LAYERS].forEach(Lang.watch); speak(store.get('lang') || 'en'); $('#smaller').onclick = () => setSize(size - 1); $('#bigger').onclick = () => setSize(size + 1); setSize(+store.get('size') || 0);
+  if (Host.app) { addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); document.documentElement.style.touchAction = 'pan-x pan-y'; }   // Ctrl with the wheel, or a pinch, would leave everything the wrong size
   langMenu(); Cue.start(); $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
 });
