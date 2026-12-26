@@ -37,6 +37,23 @@ def hull(im):
     return keep
 
 
+def soften(im, fade):
+    """Makes the shadow lighter, and lets it fade out where the mask `fade` does. The thing itself stays as it is."""
+    a = im.getchannel("A")
+    soft = ImageChops.multiply(a.point(lambda v: max(0, int(v * 0.72) - 5)), fade)
+    im.putalpha(Image.composite(a, soft, a.point(lambda v: 255 if v > 245 else 0)))
+
+
+def sheets(src, out, k):
+    """The turning views of one thing: a sheet of 30 pictures for each of the three heights."""
+    for h in range(3):
+        sheet = Image.new("RGBA", (COLS * CELL, -(-TURNS // COLS) * CELL))
+        for f in range(TURNS):
+            im = Image.open(src / f"spin-{k}-{h}-{f:02d}.png").convert("RGBA")
+            sheet.paste(im.resize((CELL, CELL)) if im.width != CELL else im, (f % COLS * CELL, f // COLS * CELL))
+        sheet.save(out / f"spin-{k}-{h}.webp", quality=84, alpha_quality=88, method=5)
+
+
 def main(src: Path, out: Path):
     out.mkdir(parents=True, exist_ok=True)
     cuts = {k: Image.open(src / f"cut-{k}.png").convert("RGBA") for k in ORDER}
@@ -51,9 +68,7 @@ def main(src: Path, out: Path):
     fade = fade.filter(ImageFilter.GaussianBlur(17))
     for n in range(len(ORDER) + 1):
         im = Image.open(src / f"stage-{n}.png").convert("RGBA").crop((x0, y0, x1, y1))
-        a = im.getchannel("A")
-        soft = ImageChops.multiply(a.point(lambda v: max(0, int(v * 0.72) - 5)), fade)
-        im.putalpha(Image.composite(a, soft, a.point(lambda v: 255 if v > 245 else 0)))
+        soften(im, fade)
         im.save(out / f"laptop-{n}.webp", quality=88, alpha_quality=90, method=6)
     bare = Image.open(src / f"stage-{len(ORDER) - 1}.png").convert("RGBA").getchannel("A").point(lambda v: 255 if v > 245 else 0).getbbox()
     parts = {}
@@ -66,15 +81,11 @@ def main(src: Path, out: Path):
         corner = max(ring, key=lambda p: p[0] - p[1])
         parts[k] = {"x": x, "y": y, "w": c.width, "h": c.height, "hull": ring, "badge": [min(W - 34, corner[0] - 14), max(34, corner[1] + 14)]}
     for k in ORDER:
-        for h in range(3):
-            sheet = Image.new("RGBA", (COLS * CELL, -(-TURNS // COLS) * CELL))
-            for f in range(TURNS):
-                im = Image.open(src / f"spin-{k}-{h}-{f:02d}.png").convert("RGBA")
-                sheet.paste(im.resize((CELL, CELL)) if im.width != CELL else im, (f % COLS * CELL, f // COLS * CELL))
-            sheet.save(out / f"spin-{k}-{h}.webp", quality=84, alpha_quality=88, method=5)
+        sheets(src, out, k)
     data = {"w": W, "h": H, "lap": min(W, bare[2] - x0 + 60), "cell": CELL, "turns": TURNS, "cols": COLS, "order": ORDER, "parts": parts}
     (out / "r3.js").write_text("// Made by tools/render3d/pack.py: where each part sits in the big picture of the laptop.\nconst R3 = " + json.dumps(data, separators=(",", ":")) + ";\n", encoding="utf-8")
     print(W, H, f"{sum(f.stat().st_size for f in out.iterdir()) / 1e6:.1f} MB in {len(list(out.iterdir()))} files")
 
 
-main(Path(sys.argv[1]), Path(sys.argv[2]))
+if __name__ == "__main__":
+    main(Path(sys.argv[1]), Path(sys.argv[2]))

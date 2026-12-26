@@ -1,4 +1,5 @@
-// The laptop as 3D renders (made by tools/render3d), and the view where one part can be picked up and turned round.
+// The laptop as 3D renders (made by tools/render3d), and the view where one part, or one thing from the living room, can be picked up
+// and turned round.
 // R3 comes from r3/r3.js: the size of the big picture, and where each part sits in it.
 // close: only the laptop, without the space where the keyboard lies.
 const laptop3d = (stage, opts, close) => `<svg class="laptop3d" viewBox="0 0 ${close ? R3.lap : R3.w} ${R3.h}" role="${opts ? 'group' : 'img'}" aria-label="${tr('A laptop with its lid off')}"><image href="r3/laptop-${stage}.webp" width="${R3.w}" height="${R3.h}"/>${opts ? R3.order.map(k => {
@@ -32,12 +33,12 @@ const View3D = (() => {
     c.onkeydown = e => { const f = { ArrowLeft: () => nudge(-1), ArrowRight: () => nudge(1), ArrowUp: () => lean(-1), ArrowDown: () => lean(1) }[e.key]; if (f) { e.preventDefault(); f(); } };
   }
 
-  // open('fan', { name, fact, more: [three lines], next: 'chip' or nothing, onnext, onclose })
+  // open('fan', { name, fact, more: [up to three lines], back: 'Back to ...', next: 'chip' or nothing, onnext, onclose })
   function open(part, o) {
     close(true); k = part; away = o.onclose; back = document.activeElement; turn = 0; tilt = 1; sheets = [0, 1, 2].map(h => { const im = new Image(); im.src = `r3/spin-${k}-${h}.webp`; return im; });
     box = document.createElement('div'); box.id = 'v3'; box.innerHTML = `<div class="v3card" role="dialog" aria-modal="true" aria-labelledby="v3-name"><div class="v3stage"><canvas id="v3-pic" width="${cell}" height="${cell}" tabindex="0" role="img" aria-label="${o.name}. ${tr('Drag it to turn it round')}"></canvas>
       <div class="v3turn"><button class="btn" id="v3-left" aria-label="${tr('Turn it left')}">${ICON.back}</button><span id="v3-hint">${HAND}${tr('Drag it to turn it round')}</span><button class="btn" id="v3-right" aria-label="${tr('Turn it right')}">${ICON.next}</button></div></div>
-      <div class="v3facts"><h2 id="v3-name">${o.name}</h2><p class="v3main">${o.fact}</p><dl>${o.more.map((m, i) => `<div><dt>${tr(LABELS[i])}</dt><dd>${m}</dd></div>`).join('')}</dl><div class="row"><button class="btn go big" id="v3-close">${ICON.back} ${tr('Back to the laptop')}</button>${o.next ? `<button class="btn big" id="v3-next">${tr('Next part')} ${ICON.next}</button>` : ''}</div></div></div>`;
+      <div class="v3facts"><h2 id="v3-name">${o.name}</h2><p class="v3main">${o.fact}</p><dl>${o.more.map((m, i) => `<div><dt>${tr(LABELS[i])}</dt><dd>${m}</dd></div>`).join('')}</dl><div class="row"><button class="btn go big" id="v3-close">${ICON.back} ${o.back || tr('Back to the laptop')}</button>${o.next ? `<button class="btn big" id="v3-next">${tr('Next part')} ${ICON.next}</button>` : ''}</div></div></div>`;
     document.body.append(box); document.body.classList.add('locked'); drag($('#v3-pic')); draw();
     $('#v3-left').onclick = () => nudge(-1); $('#v3-right').onclick = () => nudge(1); $('#v3-close').onclick = () => close(); if (o.next) $('#v3-next').onclick = o.onnext;
     box.onpointerdown = e => { if (e.target === box) close(); };

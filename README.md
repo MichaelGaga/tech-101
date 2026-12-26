@@ -4,7 +4,8 @@ Teaches people what computers are and how to use them, from zero, without the fe
 
 - **11 ideas lessons**: hidden computers at home, the parts you can touch and can't, the system in charge, apps,
   the home network, web pages, how a photo travels (the seven layers), and staying safe. No jargon.
-- **3D parts**: in the laptop lesson each part can be picked up, turned round with the mouse and read about.
+- **3D pictures**: every part of the laptop, and everything in the living room, can be picked up, turned round with the
+  mouse and read about.
 - **11 practice lessons** on a pretend computer that fills the screen: pointer, desktop, windows, keyboard, files,
   getting an app, the web, a different make of computer, and what to do when something goes wrong.
 - Nothing in practice touches the real computer. **Take a break** is always on the screen, and the keys that would
@@ -28,5 +29,7 @@ has no Shona yet.
 
 ## The 3D pictures
 
-`assets/ui/r3` holds renders of our own model, `tools/render3d/laptop.py` (Blender, `pip install bpy`). `tools/render3d/pack.py`
-turns them into the files the app loads. Neither is needed to build the app.
+`assets/ui/r3` holds renders of our own models (Blender, `pip install bpy`). `tools/render3d/laptop.py` is the laptop and
+`tools/render3d/things.py` is everything else: the living room, the machines, the robot, the house, the restaurant and the
+pointer games. `pack.py` and `pack_things.py` turn the renders into the files the app loads. None of them is needed to
+build the app.

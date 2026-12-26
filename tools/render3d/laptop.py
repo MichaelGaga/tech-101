@@ -448,8 +448,12 @@ def shoot(path):
 
 
 def spin(part, size, samples, out):
-    """One part on a turntable."""
     build(out)
+    turntable(part, size, samples, out)
+
+
+def turntable(part, size, samples, out):
+    """One part, or one of the things in things.py, turning round: 30 pictures at each of 3 heights."""
     studio((size, size), samples)
     show(part)
     bpy.context.view_layer.update()
@@ -491,4 +495,5 @@ def main():
         print("done", job, flush=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -48,16 +48,16 @@ const LAYERS = [
 
 // Lesson 1
 const ROOM_FACTS = {
-  phone: [1, 'The phone', 'A full computer that fits in your pocket. It does more than the computers that filled whole rooms years ago.'],
-  tv: [1, 'The TV', 'A new TV is a computer with a very big screen. That is why it has apps, and why it sometimes wants an update.'],
-  microwave: [1, 'The microwave', 'A tiny one. It reads the buttons, counts down the time, and turns the heat off for you.'],
-  washer: [1, 'The washing machine', 'It feels how heavy the load is, works out how much water to use, and keeps track of every step.'],
-  car: [1, 'The car', 'Not one computer but dozens. They look after the brakes, the engine and the beep when you reverse.'],
-  card: [1, 'The bank card', 'This one surprises people. That little gold square is a computer. The shop\u2019s machine gives it power for a second, and it answers.'],
-  lamp: [0, 'The lamp', 'No computer here. The switch lets the power through, or it doesn\u2019t. Nothing gets worked out.'],
-  kettle: [0, 'The kettle', 'Not this one. It sits on the stove and gets hot. Some electric kettles do have a small computer inside.'],
-  book: [0, 'The books', 'No. A book holds a lot, but it can\u2019t do anything with it.'],
-  cat: [0, 'The cat', 'Definitely not. Takes food in, gives nothing back.']
+  phone: [1, 'The phone', 'A full computer that fits in your pocket. It does more than the computers that filled whole rooms years ago.', ['Nearly the whole front is glass that can feel where your finger is.', 'If it ever freezes, turn it off and on again with the button on its side. That fixes a lot.']],
+  tv: [1, 'The TV', 'A new TV is a computer with a very big screen. That is why it has apps, and why it sometimes wants an update.', ['Behind the glass are millions of tiny lights, just like in a laptop screen.', 'If it gets stuck, switch it off at the wall, wait a minute, and switch it on again.']],
+  microwave: [1, 'The microwave', 'A tiny one. It reads the buttons, counts down the time, and turns the heat off for you.', ['The door is full of tiny holes. You can see in, but the waves that heat the food can\u2019t get out.', 'It heats in patches. Stop halfway, give the food a stir, and it warms up evenly.']],
+  washer: [1, 'The washing machine', 'It feels how heavy the load is, works out how much water to use, and keeps track of every step.', ['Behind the round window is a drum with hundreds of small holes that let the water out.', 'If it stops and shows a letter and a number, it is telling you what is wrong. The booklet says what it means.']],
+  car: [1, 'The car', 'Not one computer but dozens. They look after the brakes, the engine and the beep when you reverse.', ['Small sensors at the wheels tell the computers how fast each one is turning.', 'When a light comes on behind the steering wheel, a computer has noticed something. Red means stop as soon as it is safe.']],
+  card: [1, 'The bank card', 'This one surprises people. That little gold square is a computer. The shop\u2019s machine gives it power for a second, and it answers.', ['The gold square is the chip. The curved lines mean you can pay by holding the card near the machine.', 'Your bank will never ask for your secret number. Keep it to yourself.']],
+  lamp: [0, 'The lamp', 'No computer here. The switch lets the power through, or it doesn\u2019t. Nothing gets worked out.', ['Pull the cord, and two bits of metal touch inside. That is all a switch does.', 'You can buy light bulbs that do have a tiny computer inside. Those can be turned on from a phone.']],
+  kettle: [0, 'The kettle', 'Not this one. It sits on the stove and gets hot. Some electric kettles do have a small computer inside.', ['Heat goes in at the bottom, and steam comes out at the top. Nothing in between is thinking.', 'Many electric kettles turn themselves off with a strip of metal that bends when the steam reaches it.']],
+  book: [0, 'The books', 'No. A book holds a lot, but it can\u2019t do anything with it.', ['Hundreds of pages, and every one stays exactly as it was printed.', 'One phone can hold thousands of books like these.']],
+  cat: [0, 'The cat', 'Definitely not. Takes food in, gives nothing back.', ['Ears that turn towards every sound. Nobody had to program that.', 'Many cats do carry a chip as small as a grain of rice under the skin. It only holds a number, so a lost cat can get home.']]
 };
 const THREE = {
   microwave: ['You press 2 minutes', 'It counts down, and keeps the heat on until zero', 'Hot soup, and a beep'],

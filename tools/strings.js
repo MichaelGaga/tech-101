@@ -2,7 +2,7 @@
 // only the ones with no Shona yet, and fails if there are any. Used by tests/test_language.py.
 const fs = require('fs'), vm = require('vm'), path = require('path');
 const ui = path.join(__dirname, '..', 'assets', 'ui'), read = f => fs.readFileSync(path.join(ui, f), 'utf8');
-const FILES = ['host.js', 'sn.js', 'lang.js', 'art.js', 'pics.js', 'r3/r3.js', 'view3d.js', 'content.js', 'ideas.js', 'desk.js', 'tours.js', 'tour.js', 'lesson.js'];
+const FILES = ['host.js', 'sn.js', 'lang.js', 'r3/things.js', 'art.js', 'pics.js', 'r3/r3.js', 'view3d.js', 'content.js', 'ideas.js', 'desk.js', 'tours.js', 'tour.js', 'lesson.js'];
 function load() {
   const box = { location: { protocol: 'file:' }, window: {}, console, setTimeout, Date, Math, matchMedia: () => ({ matches: false }) }; vm.createContext(box);
   vm.runInContext(FILES.map(read).join('\n;\n') + '\n;globalThis.out = { IDEAS, TOURS, COURSE, ROOM_FACTS, THREE, CHECKS, LAYERS, FIX, BOOT, ORDER_NO, ROBOT_NO, LETTER, PICS, Voice, Lang, SN };', box); return box.out;
