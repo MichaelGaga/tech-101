@@ -6,6 +6,8 @@ const Cue = (() => {
     room: ['.thing:not(.did)'], three: ['#run'], order: ['.opts button'], check: ['#q-next', '.opts button:not(:disabled)'], sort: ['#q-next', '.bins button:not(:disabled)'], you: ['.ticks [aria-pressed=false]'], same: ['.devs [aria-pressed=false]'],
     parts: ['.part:not(.seen)'], fix: ['.partstray button'], desk: ['.cup [data-i]'], lights: ['#lt'], robot: ['#rgo:not(:disabled)', '.opts button'], layers4: ['.stack button:not(.did)'], tools: ['.toolgrid button:not(.on)'], house: ['.sws .switch'], journey: ['#send'], seven: ['#step7:not(:disabled)'], signs: ['.mailbox button:not(.hit)'], pass: ['.passes button:not(:disabled)']
   };
+  // Answers to a question all glow the same. A hand on one of them would look like a hint.
+  const ANSWERS = '.opts button, .bins button, .partstray button, .mailbox button, .passes button';
   let kind = '', pressed = false, wait = 0; const main = () => document.querySelector('#main');
   function show() {
     wait = 0; document.querySelectorAll('.cue').forEach(x => x.classList.remove('cue')); document.querySelectorAll('.taphere').forEach(x => x.remove());
@@ -13,7 +15,7 @@ const Cue = (() => {
     if (next && !next.disabled && !document.querySelector('#q-next')) list = [next];
     else if (next) { for (const s of WHAT[kind] || []) { list = [...main().querySelectorAll(s)]; if (list.length) break; } if (kind === 'desk' && !list.length) list = [...main().querySelectorAll('[data-o]')]; }
     else if (home) list = [home];
-    list.forEach(x => x.classList.add('cue')); if (!pressed && list[0]) hand(list[0]);
+    list.forEach(x => x.classList.add('cue')); if (!pressed && list[0] && !list[0].matches(ANSWERS)) hand(list[0]);
   }
   function hand(x) {
     const r = x.getBoundingClientRect(), m = main().getBoundingClientRect(); if (!r.width) return; const h = document.createElement('i'); h.className = 'taphere'; h.innerHTML = HAND;
