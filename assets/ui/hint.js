@@ -37,7 +37,7 @@ const Hint = (() => {
 
   function tick() {
     const now = Date.now(), gone = Math.min(1000, now - last); last = now; if (film && !film.isConnected) film = null; if (card && !card.isConnected) card = null;
-    at = where(); const k = at ? [Lang.code, at.id, at.step, at.part, at.done].join('/') : ''; if (k !== key) { key = k; spent = 0; hush(); }
+    at = where(); const k = at ? [Lang.code, at.id, at.step, at.part, at.done].join('/') : ''; if (k !== key) { key = k; spent = 0; hush(); if (no !== place()) no = ''; }   // No thanks lasts as long as they stay on that step
     if (!at || busy() || no === place()) return; spent += gone; if (card) return settle(); if (spent >= Hint.after && clip(at)) offer();
   }
   const place = () => at ? `${at.id}/${at.step}/${at.part}` : '';
