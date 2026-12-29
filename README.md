@@ -10,6 +10,7 @@ Teaches people what computers are and how to use them, from zero, without the fe
   getting an app, the web, a different make of computer, and what to do when something goes wrong.
 - Nothing in practice touches the real computer. **Take a break** is always on the screen, and the keys that would
   drop a learner out by accident (Windows key, Alt+Tab, Alt+F4) work inside practice. Ctrl+Alt+Del is never touched.
+- **Stuck for half a minute?** The app offers a short video of that very step, done with a pointer you can see.
 - **In English or Shona**: chosen from the menu at the top of the screen.
 - **For helpers**: an optional code for leaving practice, text size, and starting again for the next person.
 
@@ -26,6 +27,13 @@ and in Shona by `tools/make_voices_sn.py` (Meta's MMS voice, CC BY-NC 4.0: free 
 colon. It is a first draft and hasn't been checked by a Shona speaker yet. Words that a learner will see on a real
 computer, like Start, Save and Wi-Fi, stay in English on purpose. `node tools/strings.js missing` lists any line that
 has no Shona yet.
+
+## The short videos
+
+`assets/ui/clips` has one film for each lesson and language, and `marks.js` says which seconds belong to which step.
+`assets/ui/hint.js` offers them. They are filmed from the real app: `python tools/make_clips.py film sn p3` films lesson p3 in
+Shona, and `python tools/make_clips.py marks` writes the seconds down again. Film a lesson again when its steps, its words or
+its look change.
 
 ## The 3D pictures
 

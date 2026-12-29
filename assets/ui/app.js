@@ -73,7 +73,7 @@ function langMenu() {
 
 const VIEWS = { home, lessons: () => lessons(), 'lessons-start': () => lessons('start'), 'lessons-ideas': () => lessons('ideas'), 'lessons-practice': () => lessons('practice'), practice, helpers };
 function route() {
-  let v = location.hash.slice(1), m = /^(lesson|done)-(i\d+)$/.exec(v); if (m && !IDEAS[m[2]]) m = null; if (!m && !VIEWS[v]) v = 'home'; View3D.close(true); Voice.stop(); main.onclick = null;
+  let v = location.hash.slice(1), m = /^(lesson|done)-(i\d+)$/.exec(v); if (m && !IDEAS[m[2]]) m = null; if (!m && !VIEWS[v]) v = 'home'; View3D.close(true); Hint.close(); Voice.stop(); main.onclick = null;
   if (m) m[1] === 'lesson' ? Lesson.open(m[2]) : Lesson.finished(m[2]); else { VIEWS[v](); Cue.screen(''); }
   const tab = m || v.startsWith('lessons') ? 'lessons' : v; $$('#tabs a').forEach(a => a.getAttribute('href') === '#' + tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); if (!v.startsWith('lessons-')) scrollTo(0, 0);
 }
@@ -82,5 +82,5 @@ const voiceBtn = b => { b.hidden = !Voice.ok; b.setAttribute('aria-pressed', Voi
 Host.ready.then(() => Voice.load()).then(() => {
   [COURSE, ALL, IDEAS, ROOM_FACTS, THREE, CHECKS, LAYERS].forEach(Lang.watch); speak(store.get('lang') || 'en'); $('#smaller').onclick = () => setSize(size - 1); $('#bigger').onclick = () => setSize(size + 1); setSize(+store.get('size') || 0);
   if (Host.app) { addEventListener('wheel', e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false }); document.documentElement.style.touchAction = 'pan-x pan-y'; }   // Ctrl with the wheel, or a pinch, would leave everything the wrong size
-  langMenu(); Cue.start(); $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
+  langMenu(); Cue.start(); Hint.start(); $('#voice').onclick = () => { Voice.toggle(); voiceBtn($('#voice')); }; addEventListener('hashchange', route); route(); document.body.dataset.ready = '1';
 });

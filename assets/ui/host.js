@@ -40,5 +40,8 @@ const Voice = (() => {
     async load() { if (typeof document === 'undefined' || !Host.local) return; if (await Host.script('voices/voices.js')) sets.en = window.VOICES; if (await Host.script('voices/sn/voices.js')) sets.sn = window.VOICES_SN; },
     // Call with whatever has just appeared. It is spoken only while reading aloud is switched on.
     say(...lines) { last = lines.filter(Boolean).map(l => tr(l)); last.forEach(l => { asked.add(plain(l)); if (got() && !got()[key(l)]) missing.add(plain(l)); }); if (Voice.on) play(last); else stop(); },
+    // A word in passing. The words for what is on the screen stay the ones the button reads.
+    aside(line) { const l = tr(line); asked.add(plain(l)); if (got() && !got()[key(l)]) missing.add(plain(l)); if (Voice.on) play([l]); },
+    get talking() { return !!now && !now.paused && !now.ended; },
     toggle() { store.set('voice', Voice.on ? '0' : '1'); Voice.on ? play(last) : stop(); return Voice.on; } };
 })();

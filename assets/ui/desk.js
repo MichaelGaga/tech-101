@@ -256,12 +256,13 @@ const Desk = (() => {
   function uncover() { const r = $('#icons', root), edge = r.offsetLeft + r.offsetWidth + 10; wins.forEach(w => { if (w.min || !w.max && w.x >= edge) return; w.max = false; w.snap = null; w.w = Math.min(w.w, W() - edge - 8); w.x = Math.max(edge, w.x); place(w); }); }
   const fit = () => root && wins.forEach(w => !w.min && place(w));
   function hostKey(k) {
+    if (Hint.on) return k === 'close' ? Hint.close() : null;
     if (!root || !$('#boot', root).hidden) return; if (!$('#veil', root).hidden) return;
     if (k === 'start') menuShow(menu.hidden); if (k === 'close') top ? close(top) : takeBreak();
     if (k === 'switch') { const l = wins.filter(w => !w.min).sort((a, b) => a.z - b.z); if (l.length > 1) focus(l[0]); emit('switch'); }
   }
   function keys(e) {
-    if (!root) return; emit('key', null, { key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, repeat: e.repeat });
+    if (!root || Hint.on || e.target.closest && e.target.closest('#stuck')) return; emit('key', null, { key: e.key, ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey, repeat: e.repeat });
     if (e.key === 'Escape') { menuShow(false); $('#ctx', root).hidden = true; const b = top && $('.ask [data-a=back]', top.el); if (b) b.click(); }
     if (e.key === 'Meta' && !e.repeat && !Host.app) { e.preventDefault(); hostKey('start'); }
     if (e.altKey && e.key === 'F4') { e.preventDefault(); if (!Host.app) hostKey('close'); }
